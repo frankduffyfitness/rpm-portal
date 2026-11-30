@@ -21,6 +21,8 @@
  *   bp:b:<date>          hash   pid -> "<HH:MM>|<ISO time booked>"   one booking per pitcher per day
  *   bp:w:<date>:<HH:MM>  list   pids in that hour; RPUSH length is the capacity gate
  *   bp:closed            hash   date -> ["HH:MM", ...] hours Hack closed
+ *   bp:hours             hash   date -> ["HH:MM", "HH:MM"] that one day's hours when they differ
+ *                               from the usual ones (a holiday, a short day)
  *   bp:req               hash   "<date>|<pid>" -> {pid, name, date, note, at}  "move my pen" requests
  *   bp:ov                hash   "<date>|<pid>" -> {pid, name, date, kind: add|skip, at}
  *                               a coach's change to ONE day's list, on top of the planner:
@@ -44,6 +46,7 @@
  * POST {op:"bpBook", pid, date, win} / {op:"bpCancel", pid, date}                       coach
  * POST {op:"bpWindow", date, win, open}    close or reopen an hour                      coach
  * POST {op:"bpReqDone", date, pid}         clear a move request                         coach
+ * POST {op:"bpHours", date, start, end}    that day's own hours; no start/end = back to usual  coach
  * POST {op:"bpAdd", date, pid | name}      put a pitcher on that day's list (or undo a skip)  coach
  * POST {op:"bpRemove", date, pid}          take him off that day's list, cancels his hour     coach
  * POST {op:"bpNewLink", pid}               -> {token}                                   coach
@@ -105,8 +108,9 @@ const mondayOf = (iso) => addDays(iso, -((dow(iso) + 6) % 7));
 const toMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
 const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 
-function windowsFor(date, closed) {
-  const h = HOURS[dow(date)];
+const validHours = (h) => Array.isArray(h) && WIN.test(h[0] || "") && WIN.test(h[1] || "") && toMin(h[1]) > toMin(h[0]) ? h : null;
+function windowsFor(date, closed, own) {
+  const h = validHours(own) || HOURS[dow(date)];
   if (!h) return [];
   const out = [];
   for (let s = toMin(h[0]); s < toMin(h[1]); s += 60) {
@@ -219,8 +223,8 @@ async function loadOv() {
 
 // {date: {closed: [...], byWin: {win: [{pid, at}] in booking order}, mine: {pid: win}}}
 async function loadDays(dates) {
-  const res = await redis([...dates.map((d) => ["HGETALL", `bp:b:${d}`]), ["HGETALL", "bp:closed"], ["HGETALL", "bp:req"], ["HGETALL", "bp:ov"]]);
-  const closed = flat(res[dates.length]), reqRaw = flat(res[dates.length + 1]);
+  const res = await redis([...dates.map((d) => ["HGETALL", `bp:b:${d}`]), ["HGETALL", "bp:closed"], ["HGETALL", "bp:req"], ["HGETALL", "bp:ov"], ["HGETALL", "bp:hours"]]);
+  const closed = flat(res[dates.length]), reqRaw = flat(res[dates.length + 1]), hours = flat(res[dates.length + 3]);
   const ov = Object.values(flat(res[dates.length + 2])).map(parse).filter((o) => o && DAY.test(o.date || "") && PID.test(o.pid || ""));
   const days = {};
   dates.forEach((d, i) => {
@@ -232,7 +236,7 @@ async function loadDays(dates) {
       mine[pid] = c.win;
     }
     for (const list of Object.values(byWin)) list.sort((a, b) => a.at.localeCompare(b.at) || a.pid.localeCompare(b.pid));
-    days[d] = { closed: parse(closed[d]) || [], byWin, mine };
+    days[d] = { closed: parse(closed[d]) || [], hours: validHours(parse(hours[d])), byWin, mine };
   });
   const requests = Object.values(reqRaw).map(parse).filter(Boolean);
   return { days, requests, ov };
@@ -292,7 +296,7 @@ async function me(who) {
   for (const d of dates) {
     const st = days[d], myWin = st.mine[who.pid] || null;
     if (!pens[d] && !myWin) continue;
-    const wins = windowsFor(d, st.closed).map((w) => {
+    const wins = windowsFor(d, st.closed, st.hours).map((w) => {
       const taken = (st.byWin[w.win] || []).length;
       const left = Math.max(0, w.cap - taken);
       return { win: w.win, end: w.end, cap: w.cap, left, open: !w.closed && left > 0 && stillOpen(d, w, now), mine: w.win === myWin };
@@ -300,7 +304,7 @@ async function me(who) {
     let booking = null;
     if (myWin) {
       const list = st.byWin[myWin] || [], pos = Math.max(0, list.findIndex((x) => x.pid === who.pid));
-      const w = windowsFor(d, st.closed).find((x) => x.win === myWin);
+      const w = windowsFor(d, st.closed, st.hours).find((x) => x.win === myWin);
       booking = { win: myWin, end: w ? w.end : hhmm(toMin(myWin) + 60), pos: pos + 1, of: list.length, readyAt: hhmm(toMin(myWin) + pos * PEN_MIN), locked: started(d, myWin, now) };
     }
     const req = requests.find((r) => r.date === d && r.pid === who.pid) || null;
@@ -356,12 +360,19 @@ async function week(monday, fresh) {
     ];
     const skipped = onPlanner.filter((p) => skip.has(p.pid)).map((p) => ({ pid: p.pid, name: p.name }));
     const onPlan = new Set(planned.map((p) => p.pid));
-    const windows = windowsFor(d, st.closed).map((w) => ({
+    const windows = windowsFor(d, st.closed, st.hours).map((w) => ({
       ...w, past: !stillOpen(d, w, now),
       booked: (st.byWin[w.win] || []).map((b, i) => ({ pid: b.pid, name: nameOf(b.pid), readyAt: hhmm(toMin(w.win) + i * PEN_MIN), offPlan: !onPlan.has(b.pid) })),
     }));
+    for (const win of Object.keys(st.byWin)) {
+      if (windows.some((w) => w.win === win)) continue;
+      windows.push({ win, end: hhmm(Math.min(toMin(win) + 60, 24 * 60 - 1)), cap: 3, closed: true, outside: true, past: true,
+        booked: st.byWin[win].map((b, i) => ({ pid: b.pid, name: nameOf(b.pid), readyAt: hhmm(toMin(win) + i * PEN_MIN), offPlan: !onPlan.has(b.pid) })) });
+    }
+    windows.sort((a, b) => a.win.localeCompare(b.win));
     const cap = windows.filter((w) => !w.closed).reduce((n, w) => n + w.cap, 0);
-    return { date: d, windows, planned, skipped, cap, requests: requests.filter((r) => r.date === d).map((r) => ({ ...r, name: nameOf(r.pid) })) };
+    const usual = HOURS[dow(d)] || null;
+    return { date: d, windows, planned, skipped, cap, hours: st.hours || usual, ownHours: !!st.hours, usualHours: usual, requests: requests.filter((r) => r.date === d).map((r) => ({ ...r, name: nameOf(r.pid) })) };
   });
   const shown = new Set([...plan.pitchers.map((p) => p.pid), ...outDays.flatMap((d) => d.planned.map((p) => p.pid))]);
   const links = Object.fromEntries([...shown].filter((pid) => reg[pid]).map((pid) => [pid, reg[pid].token]));
@@ -399,8 +410,8 @@ async function write(body, who) {
       return { ok: true };
     }
     if (had && started(date, had.win, now)) throw fail(409, "Your hour has started. Tell Hack in person.");
-    const [closed] = await redis([["HGET", "bp:closed", date]]);
-    const w = windowsFor(date, parse(closed) || []).find((x) => x.win === body.win);
+    const [closed, own] = await redis([["HGET", "bp:closed", date], ["HGET", "bp:hours", date]]);
+    const w = windowsFor(date, parse(closed) || [], parse(own)).find((x) => x.win === body.win);
     if (!w || w.closed) throw fail(409, "That hour isn't open.");
     if (!stillOpen(date, w, now)) throw fail(409, "That hour is too far along. Pick a later one.");
     return book(who.pid, date, w);
@@ -438,8 +449,16 @@ async function write(body, who) {
     return { ok: true };
   }
   if (!date) throw fail(400, "Bad day");
+  if (op === "bpHours") {
+    if (body.start == null && body.end == null) { await redis([["HDEL", "bp:hours", date]]); return { ok: true, hours: HOURS[dow(date)] || null }; }
+    const h = validHours([str(body.start, 5), str(body.end, 5)]);
+    if (!h || toMin(h[1]) - toMin(h[0]) < PEN_MIN) throw fail(400, "Give a start and an end time, end after start.");
+    await redis([["HSET", "bp:hours", date, JSON.stringify(h)]]);
+    return { ok: true, hours: h };
+  }
   if (op === "bpWindow") {
-    if (!windowsFor(date, []).some((w) => w.win === body.win)) throw fail(400, "No such hour");
+    const [own] = await redis([["HGET", "bp:hours", date]]);
+    if (!windowsFor(date, [], parse(own)).some((w) => w.win === body.win)) throw fail(400, "No such hour");
     const [cur] = await redis([["HGET", "bp:closed", date]]);
     const set = new Set(parse(cur) || []);
     body.open ? set.delete(body.win) : set.add(body.win);
@@ -479,7 +498,8 @@ async function write(body, who) {
   if (op === "bpReqDone") { await redis([["HDEL", "bp:req", `${date}|${body.pid}`]]); return { ok: true }; }
   if (op === "bpCancel") return cancel(body.pid, date);
   if (op === "bpBook") {
-    const w = windowsFor(date, []).find((x) => x.win === body.win);
+    const [own] = await redis([["HGET", "bp:hours", date]]);
+    const w = windowsFor(date, [], parse(own)).find((x) => x.win === body.win);
     if (!w) throw fail(400, "No such hour");
     return book(body.pid, date, w);
   }

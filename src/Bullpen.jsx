@@ -64,7 +64,7 @@ const CSS = `
 .bp .chip .n{font-size:20px;font-weight:800;color:var(--ink);line-height:1.15;margin-top:2px}
 .bp .chip .n small{font-size:11px;font-weight:600;color:var(--dim)}
 .bp .chip.over .n{color:var(--warn)}
-.bp .row{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--rule)}
+.bp .row{display:grid;grid-template-columns:112px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--rule)}
 .bp .row .t{font-size:14px;font-weight:700;color:var(--ink);padding-top:3px}
 .bp .row.closed .t{color:var(--faint);text-decoration:line-through}
 .bp .slot{display:inline-flex;align-items:center;gap:7px;margin:0 6px 6px 0;padding:4px 6px 4px 9px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13px;color:var(--ink)}
@@ -357,6 +357,30 @@ function AddPitcher({ d, roster, busy, call }) {
   );
 }
 
+// A day's own hours, for a holiday or a short day. The usual hours come back with one tap.
+function DayHours({ d, busy, call }) {
+  const [open, setOpen] = useState(false);
+  const [start, setStart] = useState((d.hours || [])[0] || "15:00");
+  const [end, setEnd] = useState((d.hours || [])[1] || "21:00");
+  useEffect(() => { setOpen(false); setStart((d.hours || [])[0] || "15:00"); setEnd((d.hours || [])[1] || "21:00"); }, [d.date, (d.hours || []).join()]);
+  const inp = { background: "rgba(255,255,255,.04)", border: "1px solid var(--rule2)", borderRadius: 8, padding: "5px 8px", fontSize: 14, colorScheme: "dark", outline: "none" };
+  if (!open) return (
+    <div style={{ fontSize: 13, color: "var(--mut)", marginBottom: 12 }}>
+      {d.hours ? `Hours ${span(d.hours[0], d.hours[1])}` : "No hours set"}{d.ownHours ? " (changed for this day)" : ""}. <button className="txt" onClick={() => setOpen(true)}>Change</button>
+    </div>
+  );
+  return (
+    <form onSubmit={async (e) => { e.preventDefault(); await call({ op: "bpHours", date: d.date, start, end }); setOpen(false); }} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
+      <input type="time" step="3600" value={start} onChange={(e) => setStart(e.target.value)} aria-label="First hour starts" style={inp} />
+      <span style={{ fontSize: 13, color: "var(--mut)" }}>to</span>
+      <input type="time" step="1800" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Last hour ends" style={inp} />
+      <button className="ghost" disabled={busy || !(start < end)} style={{ padding: "5px 12px", borderColor: "var(--acc)", color: "var(--acc)" }}>Save</button>
+      {d.ownHours && <button type="button" className="mini" disabled={busy} onClick={async () => { await call({ op: "bpHours", date: d.date }); setOpen(false); }}>Back to usual hours</button>}
+      <button type="button" className="mini" onClick={() => setOpen(false)}>Cancel</button>
+    </form>
+  );
+}
+
 function BoardDay({ d, links, roster, busy, call }) {
   const booked = d.windows.reduce((n, w) => n + w.booked.length, 0);
   const waiting = d.planned.filter((p) => !p.win);
@@ -366,7 +390,8 @@ function BoardDay({ d, links, roster, busy, call }) {
     <div>
       <div className="eb">{longDay(d.date)}</div>
       <div style={{ fontSize: 22, fontWeight: 800, color: "#fff", margin: "4px 0 2px" }}>{d.planned.length} pen{d.planned.length === 1 ? "" : "s"} planned, {booked} booked</div>
-      <div style={{ fontSize: 13, color: "var(--mut)", marginBottom: 12 }}>{d.cap} spots across {d.windows.filter((w) => !w.closed).length} open hour{d.windows.filter((w) => !w.closed).length === 1 ? "" : "s"}.</div>
+      <div style={{ fontSize: 13, color: "var(--mut)", marginBottom: 4 }}>{d.cap} spots across {d.windows.filter((w) => !w.closed).length} open hour{d.windows.filter((w) => !w.closed).length === 1 ? "" : "s"}.</div>
+      <DayHours d={d} busy={busy} call={call} />
       {over > 0 && <div className="note warn" style={{ marginBottom: 12 }}>{over} more pen{over === 1 ? "" : "s"} planned than there {over === 1 ? "is" : "are"} room for. {over === 1 ? "It needs" : "They need"} another day.</div>}
 
       {d.requests.map((r) => (
@@ -395,7 +420,8 @@ function BoardDay({ d, links, roster, busy, call }) {
             {!w.closed && w.booked.length < w.cap && waiting.length === 0 && <span style={{ fontSize: 12, color: "var(--faint)" }}>{w.cap - w.booked.length} open</span>}
             {w.closed && w.booked.length === 0 && <span style={{ fontSize: 12, color: "var(--faint)" }}>Closed</span>}
           </div>
-          <button className="mini" disabled={busy} onClick={() => call({ op: "bpWindow", date: d.date, win: w.win, open: w.closed })}>{w.closed ? "Reopen" : "Close"}</button>
+          {w.outside ? <span style={{ fontSize: 11, color: "var(--faint)", paddingTop: 4 }}>outside hours</span>
+            : <button className="mini" disabled={busy} onClick={() => call({ op: "bpWindow", date: d.date, win: w.win, open: w.closed })}>{w.closed ? "Reopen" : "Close"}</button>}
         </div>
       ))}
 
