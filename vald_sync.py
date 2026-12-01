@@ -1,4 +1,4 @@
-# sync-trigger: 2026-11-28 Christian Trani + Justin Garcia assessments
+# sync-trigger: 2026-12-01 Jacob Luyando evaluation
 #!/usr/bin/env python3
 # Suppress blake2 hash warnings on macOS Python 3.14
 import warnings
