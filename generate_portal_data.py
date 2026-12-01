@@ -136,6 +136,7 @@ VELO_BULLPEN_LABELS = {
     ("Hunter Zelznick", "2026-11-06"): "Rehab",       # short slope session (Frank, 2026-11-06)
     ("Hunter Zelznick", "2026-11-13"): "Rehab",       # short slope session (Frank, 2026-11-13)
     ("Joey Muzio", "2026-11-27"): "Rehab",            # short slope session (Frank, 2026-11-27)
+    ("Joey Muzio", "2026-11-30"): "Rehab",            # short slope session (Frank, 2026-12-01)
     ("Thomas LoBello", "2026-10-06"): "Low Effort",    # pitch design session (Frank, 2026-10-06)
     ("Eric Grgas", "2026-08-07"): "Live AB",          # Frank, 2026-08-07
     ("Frankie Muzio", "2026-08-07"): "Live AB",       # Frank, 2026-08-07
