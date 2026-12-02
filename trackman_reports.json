@@ -1,5 +1,5 @@
 {
- "lastSyncedAt": "2026-12-02T00:50:15Z",
+ "lastSyncedAt": "2026-12-02T14:59:26Z",
  "athletes": {
   "Aaron Yorker": {
    "name": "Aaron Yorker",
@@ -161951,14 +161951,14 @@
     {
      "date": "2026-12-01",
      "sessionType": "Pitching practice",
-     "total": 16,
+     "total": 18,
      "types": [
       {
        "name": "Fastball",
-       "count": 6,
+       "count": 8,
        "veloMin": 68.0,
-       "veloMax": 69.4,
-       "veloAvg": 68.6,
+       "veloMax": 70.6,
+       "veloAvg": 69.0,
        "spinMin": 1694.4,
        "spinMax": 1924.6,
        "spinAvg": 1835.3,
@@ -162216,6 +162216,34 @@
        "relSide": 2.17,
        "eff": 99,
        "type": "Fastball"
+      },
+      {
+       "no": 17,
+       "velo": 70.6,
+       "spin": null,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": null,
+       "relSide": null,
+       "eff": null,
+       "type": "Fastball",
+       "manual": true
+      },
+      {
+       "no": 18,
+       "velo": 70.2,
+       "spin": null,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": null,
+       "relSide": null,
+       "eff": null,
+       "type": "Fastball",
+       "manual": true
       }
      ],
      "locations": [
