@@ -1,8 +1,8 @@
 {
   "meta": {
-    "syncDate": "2026-12-01T05:39:08.857285+00:00",
+    "syncDate": "2026-12-02T00:00:21.744479+00:00",
     "source": "VALD DynaMo",
-    "totalAthletes": 171
+    "totalAthletes": 172
   },
   "athletes": {
     "Joey Muzio": {
@@ -26783,6 +26783,72 @@
               "ttp": [
                 1.86,
                 2.3
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        }
+      ]
+    },
+    "Jacob Luyando": {
+      "name": "Jacob Luyando",
+      "group": "hs",
+      "dob": "2010-01-30",
+      "tests": [
+        {
+          "date": "2026-12-01",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                516.1,
+                594.9
+              ],
+              "peakLbs": [
+                116.0,
+                133.7
+              ],
+              "asymPct": 13.2,
+              "asymNote": "right side stronger",
+              "rfd": [
+                2858,
+                2235
+              ],
+              "ttp": [
+                1.22,
+                1.22
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                592.2,
+                601.9
+              ],
+              "peakLbs": [
+                133.1,
+                135.3
+              ],
+              "asymPct": 1.6,
+              "asymNote": "Symmetric",
+              "rfd": [
+                3117,
+                2097
+              ],
+              "ttp": [
+                2.63,
+                1.54
               ]
             }
           ],
