@@ -1,5 +1,5 @@
 {
- "lastSyncedAt": "2026-12-02T00:13:30Z",
+ "lastSyncedAt": "2026-12-02T00:50:15Z",
  "athletes": {
   "Aaron Yorker": {
    "name": "Aaron Yorker",
@@ -53749,6 +53749,481 @@
   "Bruno Cergol": {
    "name": "Bruno Cergol",
    "sessions": [
+    {
+     "date": "2026-12-01",
+     "sessionType": "Pitching practice",
+     "total": 23,
+     "types": [
+      {
+       "name": "Fastball",
+       "count": 10,
+       "veloMin": 86.7,
+       "veloMax": 90.9,
+       "veloAvg": 89.4,
+       "spinMin": 1763.9,
+       "spinMax": 2195.6,
+       "spinAvg": 1992.0,
+       "ivb": 17.0,
+       "hb": 17.8,
+       "hbMaxAbs": 22.0,
+       "vertMovMaxAbs": 21.6,
+       "relH": 5.0,
+       "relSide": 2.4,
+       "ext": 6.5,
+       "effAvg": 92
+      },
+      {
+       "name": "Sinker",
+       "count": 5,
+       "veloMin": 85.8,
+       "veloMax": 88.8,
+       "veloAvg": 87.1,
+       "spinMin": 1551.7,
+       "spinMax": 1980.5,
+       "spinAvg": 1778.7,
+       "ivb": 11.3,
+       "hb": 18.6,
+       "hbMaxAbs": 19.7,
+       "vertMovMaxAbs": 31.7,
+       "relH": 4.9,
+       "relSide": 2.6,
+       "ext": 6.4,
+       "effAvg": 85
+      },
+      {
+       "name": "Slider",
+       "count": 2,
+       "veloMin": 73.2,
+       "veloMax": 73.6,
+       "veloAvg": 73.4,
+       "spinMin": 1866.6,
+       "spinMax": 2048.3,
+       "spinAvg": 1957.4,
+       "ivb": 4.3,
+       "hb": -23.3,
+       "hbMaxAbs": 24.5,
+       "vertMovMaxAbs": 58.9,
+       "relH": 4.8,
+       "relSide": 2.5,
+       "ext": 4.7,
+       "effAvg": 75
+      },
+      {
+       "name": "Splitter",
+       "count": 4,
+       "veloMin": 73.5,
+       "veloMax": 75.9,
+       "veloAvg": 74.9,
+       "spinMin": 766.6,
+       "spinMax": 1572.9,
+       "spinAvg": 1082.4,
+       "ivb": 4.0,
+       "hb": 11.4,
+       "hbMaxAbs": 12.9,
+       "vertMovMaxAbs": 48.9,
+       "relH": 5.1,
+       "relSide": 2.1,
+       "ext": 5.9,
+       "effAvg": 80
+      },
+      {
+       "name": "Curveball",
+       "count": 2,
+       "veloMin": 72.8,
+       "veloMax": 74.0,
+       "veloAvg": 73.4,
+       "spinMin": 1914.7,
+       "spinMax": 2111.2,
+       "spinAvg": 2012.9,
+       "ivb": 5.6,
+       "hb": -11.9,
+       "hbMaxAbs": 11.9,
+       "vertMovMaxAbs": 46.3,
+       "relH": 4.9,
+       "relSide": 2.4,
+       "ext": 5.4,
+       "effAvg": 66
+      }
+     ],
+     "pitches": [
+      {
+       "no": 1,
+       "velo": 88.2,
+       "spin": 1937.0,
+       "tilt": "1:30",
+       "ivb": 17.1,
+       "hb": 16.7,
+       "ext": 6.67,
+       "relH": 4.92,
+       "relSide": 2.42,
+       "eff": 88,
+       "type": "Sinker"
+      },
+      {
+       "no": 2,
+       "velo": 88.8,
+       "spin": 1866.0,
+       "tilt": "1:45",
+       "ivb": 14.7,
+       "hb": 18.8,
+       "ext": null,
+       "relH": 4.83,
+       "relSide": 2.58,
+       "eff": 97,
+       "type": "Fastball"
+      },
+      {
+       "no": 3,
+       "velo": 86.7,
+       "spin": 1764.0,
+       "tilt": "1:45",
+       "ivb": 15.1,
+       "hb": 18.1,
+       "ext": 6.58,
+       "relH": 4.92,
+       "relSide": 2.5,
+       "eff": 87,
+       "type": "Sinker"
+      },
+      {
+       "no": 4,
+       "velo": 87.6,
+       "spin": 2119.0,
+       "tilt": "1:45",
+       "ivb": 15.9,
+       "hb": 22.0,
+       "ext": null,
+       "relH": 4.92,
+       "relSide": 2.58,
+       "eff": 95,
+       "type": "Fastball"
+      },
+      {
+       "no": 5,
+       "velo": 86.2,
+       "spin": 1604.0,
+       "tilt": "2:30",
+       "ivb": 5.5,
+       "hb": 19.6,
+       "ext": 6.33,
+       "relH": 4.67,
+       "relSide": 2.67,
+       "eff": 79,
+       "type": "Sinker"
+      },
+      {
+       "no": 6,
+       "velo": 85.8,
+       "spin": 1552.0,
+       "tilt": "2:00",
+       "ivb": 10.5,
+       "hb": 17.3,
+       "ext": 6.33,
+       "relH": 4.75,
+       "relSide": 2.67,
+       "eff": 83,
+       "type": "Sinker"
+      },
+      {
+       "no": 7,
+       "velo": 87.6,
+       "spin": 1883.0,
+       "tilt": "1:45",
+       "ivb": 14.3,
+       "hb": 19.7,
+       "ext": null,
+       "relH": 5.0,
+       "relSide": 2.58,
+       "eff": 91,
+       "type": "Fastball"
+      },
+      {
+       "no": 8,
+       "velo": 90.0,
+       "spin": 2014.0,
+       "tilt": "1:15",
+       "ivb": 19.8,
+       "hb": 17.0,
+       "ext": 6.58,
+       "relH": 5.17,
+       "relSide": 2.17,
+       "eff": 91,
+       "type": "Fastball"
+      },
+      {
+       "no": 9,
+       "velo": 90.1,
+       "spin": 1993.0,
+       "tilt": "1:30",
+       "ivb": 17.0,
+       "hb": 16.8,
+       "ext": null,
+       "relH": 4.92,
+       "relSide": 2.58,
+       "eff": 93,
+       "type": "Fastball"
+      },
+      {
+       "no": 10,
+       "velo": 74.1,
+       "spin": null,
+       "tilt": null,
+       "ivb": 2.2,
+       "hb": 8.7,
+       "ext": 5.75,
+       "relH": 5.08,
+       "relSide": 2.17,
+       "eff": null,
+       "type": "Splitter"
+      },
+      {
+       "no": 11,
+       "velo": 75.9,
+       "spin": 767.0,
+       "tilt": "2:30",
+       "ivb": 3.9,
+       "hb": 11.6,
+       "ext": 5.92,
+       "relH": 5.17,
+       "relSide": 2.17,
+       "eff": 100,
+       "type": "Splitter"
+      },
+      {
+       "no": 12,
+       "velo": 75.9,
+       "spin": 1573.0,
+       "tilt": "2:30",
+       "ivb": 3.3,
+       "hb": 12.2,
+       "ext": 5.92,
+       "relH": 5.08,
+       "relSide": 2.25,
+       "eff": 49,
+       "type": "Splitter"
+      },
+      {
+       "no": 13,
+       "velo": 73.5,
+       "spin": 908.0,
+       "tilt": "2:00",
+       "ivb": 6.6,
+       "hb": 12.9,
+       "ext": 5.83,
+       "relH": 5.08,
+       "relSide": 1.92,
+       "eff": 91,
+       "type": "Splitter"
+      },
+      {
+       "no": 14,
+       "velo": 72.8,
+       "spin": 1915.0,
+       "tilt": "8:30",
+       "ivb": null,
+       "hb": null,
+       "ext": 5.17,
+       "relH": 4.83,
+       "relSide": 2.5,
+       "eff": 69,
+       "type": "Curveball"
+      },
+      {
+       "no": 15,
+       "velo": 74.0,
+       "spin": 2111.0,
+       "tilt": "9:45",
+       "ivb": 5.6,
+       "hb": -11.9,
+       "ext": 5.58,
+       "relH": 4.92,
+       "relSide": 2.25,
+       "eff": 63,
+       "type": "Curveball"
+      },
+      {
+       "no": 16,
+       "velo": 73.6,
+       "spin": 1867.0,
+       "tilt": "8:45",
+       "ivb": -3.3,
+       "hb": -24.5,
+       "ext": 4.75,
+       "relH": 4.83,
+       "relSide": 2.42,
+       "eff": 75,
+       "type": "Slider"
+      },
+      {
+       "no": 17,
+       "velo": 73.2,
+       "spin": 2048.0,
+       "tilt": "8:30",
+       "ivb": -5.3,
+       "hb": -22.2,
+       "ext": null,
+       "relH": 4.83,
+       "relSide": 2.5,
+       "eff": null,
+       "type": "Slider"
+      },
+      {
+       "no": 18,
+       "velo": 87.0,
+       "spin": 1874.0,
+       "tilt": "1:30",
+       "ivb": 15.4,
+       "hb": 17.0,
+       "ext": 6.25,
+       "relH": 5.0,
+       "relSide": 2.42,
+       "eff": 80,
+       "type": "Fastball"
+      },
+      {
+       "no": 19,
+       "velo": 88.8,
+       "spin": 1981.0,
+       "tilt": "2:00",
+       "ivb": 10.9,
+       "hb": 19.7,
+       "ext": 6.5,
+       "relH": 4.83,
+       "relSide": 2.58,
+       "eff": 86,
+       "type": "Sinker"
+      },
+      {
+       "no": 20,
+       "velo": 90.9,
+       "spin": 2196.0,
+       "tilt": "1:30",
+       "ivb": 19.3,
+       "hb": 17.0,
+       "ext": 6.33,
+       "relH": 5.08,
+       "relSide": 2.25,
+       "eff": 92,
+       "type": "Fastball"
+      },
+      {
+       "no": 21,
+       "velo": 90.6,
+       "spin": 2033.0,
+       "tilt": "1:30",
+       "ivb": 16.5,
+       "hb": 18.8,
+       "ext": 6.42,
+       "relH": 5.0,
+       "relSide": 2.17,
+       "eff": 100,
+       "type": "Fastball"
+      },
+      {
+       "no": 22,
+       "velo": 90.2,
+       "spin": 1906.0,
+       "tilt": "1:30",
+       "ivb": 17.3,
+       "hb": 15.3,
+       "ext": 6.58,
+       "relH": 5.08,
+       "relSide": 2.17,
+       "eff": 88,
+       "type": "Fastball"
+      },
+      {
+       "no": 23,
+       "velo": 90.3,
+       "spin": 2092.0,
+       "tilt": "1:15",
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": 5.0,
+       "relSide": 2.17,
+       "eff": 88,
+       "type": "Fastball"
+      }
+     ],
+     "locations": [
+      {
+       "x": 0.12,
+       "z": 2.3,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.07,
+       "z": 1.6,
+       "type": "Fastball"
+      },
+      {
+       "x": -2.14,
+       "z": 1.37,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.27,
+       "z": 1.26,
+       "type": "Fastball"
+      },
+      {
+       "x": 3.01,
+       "z": 1.54,
+       "type": "Sinker"
+      },
+      {
+       "x": 0.14,
+       "z": 2.35,
+       "type": "Fastball"
+      },
+      {
+       "x": 0.28,
+       "z": 1.71,
+       "type": "Fastball"
+      },
+      {
+       "x": 2.0,
+       "z": 2.9,
+       "type": "Splitter"
+      },
+      {
+       "x": 0.4,
+       "z": 0.97,
+       "type": "Splitter"
+      },
+      {
+       "x": 1.69,
+       "z": 1.54,
+       "type": "Splitter"
+      },
+      {
+       "x": -1.21,
+       "z": 1.07,
+       "type": "Slider"
+      },
+      {
+       "x": 1.48,
+       "z": 1.7,
+       "type": "Slider"
+      },
+      {
+       "x": 0.28,
+       "z": 0.99,
+       "type": "Sinker"
+      },
+      {
+       "x": 0.83,
+       "z": 2.29,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.25,
+       "z": 1.5,
+       "type": "Fastball"
+      }
+     ]
+    },
     {
      "date": "2026-11-23",
      "sessionType": "Pitching practice",
@@ -161474,6 +161949,324 @@
    "name": "Goose Plummer",
    "sessions": [
     {
+     "date": "2026-12-01",
+     "sessionType": "Pitching practice",
+     "total": 16,
+     "types": [
+      {
+       "name": "Fastball",
+       "count": 6,
+       "veloMin": 68.0,
+       "veloMax": 69.4,
+       "veloAvg": 68.6,
+       "spinMin": 1694.4,
+       "spinMax": 1924.6,
+       "spinAvg": 1835.3,
+       "ivb": 17.6,
+       "hb": 22.0,
+       "hbMaxAbs": 23.8,
+       "vertMovMaxAbs": 48.0,
+       "relH": 3.7,
+       "relSide": 2.1,
+       "ext": 5.6,
+       "effAvg": 96
+      },
+      {
+       "name": "Splitter",
+       "count": 4,
+       "veloMin": 63.1,
+       "veloMax": 65.4,
+       "veloAvg": 64.7,
+       "spinMin": 1296.8,
+       "spinMax": 1406.6,
+       "spinAvg": 1345.9,
+       "ivb": 2.7,
+       "hb": 15.5,
+       "hbMaxAbs": 16.0,
+       "vertMovMaxAbs": 69.4,
+       "relH": 3.8,
+       "relSide": 1.8,
+       "ext": 5.1,
+       "effAvg": 67
+      },
+      {
+       "name": "Curveball",
+       "count": 6,
+       "veloMin": 62.5,
+       "veloMax": 66.3,
+       "veloAvg": 64.2,
+       "spinMin": 1512.5,
+       "spinMax": 1772.7,
+       "spinAvg": 1631.5,
+       "ivb": 12.7,
+       "hb": 7.0,
+       "hbMaxAbs": 12.8,
+       "vertMovMaxAbs": 67.4,
+       "relH": 3.6,
+       "relSide": 1.9,
+       "ext": 5.6,
+       "effAvg": 70
+      }
+     ],
+     "pitches": [
+      {
+       "no": 1,
+       "velo": 68.0,
+       "spin": 1810.0,
+       "tilt": "1:45",
+       "ivb": 15.3,
+       "hb": 22.2,
+       "ext": 5.42,
+       "relH": 3.5,
+       "relSide": 2.08,
+       "eff": 96,
+       "type": "Fastball"
+      },
+      {
+       "no": 2,
+       "velo": 68.3,
+       "spin": 1925.0,
+       "tilt": "1:45",
+       "ivb": 17.4,
+       "hb": 23.6,
+       "ext": null,
+       "relH": 3.42,
+       "relSide": 2.08,
+       "eff": 93,
+       "type": "Fastball"
+      },
+      {
+       "no": 3,
+       "velo": 69.4,
+       "spin": 1855.0,
+       "tilt": "1:30",
+       "ivb": 18.8,
+       "hb": 20.4,
+       "ext": 5.75,
+       "relH": 4.0,
+       "relSide": 2.08,
+       "eff": 97,
+       "type": "Fastball"
+      },
+      {
+       "no": 4,
+       "velo": 68.3,
+       "spin": 1841.0,
+       "tilt": "1:30",
+       "ivb": 19.9,
+       "hb": 19.2,
+       "ext": 5.58,
+       "relH": 3.75,
+       "relSide": 2.17,
+       "eff": 95,
+       "type": "Fastball"
+      },
+      {
+       "no": 5,
+       "velo": 68.1,
+       "spin": 1887.0,
+       "tilt": "1:45",
+       "ivb": 17.0,
+       "hb": 23.8,
+       "ext": null,
+       "relH": 3.67,
+       "relSide": 2.25,
+       "eff": 95,
+       "type": "Fastball"
+      },
+      {
+       "no": 6,
+       "velo": 64.0,
+       "spin": 1513.0,
+       "tilt": "1:15",
+       "ivb": 12.1,
+       "hb": 8.6,
+       "ext": null,
+       "relH": 3.58,
+       "relSide": 1.67,
+       "eff": 70,
+       "type": "Curveball"
+      },
+      {
+       "no": 7,
+       "velo": 66.2,
+       "spin": 1632.0,
+       "tilt": "1:30",
+       "ivb": 12.9,
+       "hb": 12.8,
+       "ext": 5.67,
+       "relH": 3.58,
+       "relSide": 1.75,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 8,
+       "velo": 62.6,
+       "spin": 1548.0,
+       "tilt": "1:30",
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": 3.33,
+       "relSide": 2.08,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 9,
+       "velo": 62.5,
+       "spin": 1678.0,
+       "tilt": "11:15",
+       "ivb": 7.2,
+       "hb": -3.5,
+       "ext": 5.67,
+       "relH": 3.67,
+       "relSide": 1.92,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 10,
+       "velo": 63.1,
+       "spin": 1297.0,
+       "tilt": "2:30",
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": 3.67,
+       "relSide": 1.83,
+       "eff": null,
+       "type": "Splitter"
+      },
+      {
+       "no": 11,
+       "velo": 65.2,
+       "spin": 1324.0,
+       "tilt": "2:45",
+       "ivb": null,
+       "hb": null,
+       "ext": 5.33,
+       "relH": 4.0,
+       "relSide": 1.67,
+       "eff": 60,
+       "type": "Splitter"
+      },
+      {
+       "no": 12,
+       "velo": 65.4,
+       "spin": 1407.0,
+       "tilt": "3:00",
+       "ivb": 0.5,
+       "hb": 15.0,
+       "ext": null,
+       "relH": 3.58,
+       "relSide": 1.83,
+       "eff": 69,
+       "type": "Splitter"
+      },
+      {
+       "no": 13,
+       "velo": 65.0,
+       "spin": 1356.0,
+       "tilt": "2:30",
+       "ivb": 5.0,
+       "hb": 16.0,
+       "ext": 4.83,
+       "relH": 3.92,
+       "relSide": 1.75,
+       "eff": 73,
+       "type": "Splitter"
+      },
+      {
+       "no": 14,
+       "velo": 66.3,
+       "spin": 1773.0,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": 6.0,
+       "relH": 3.83,
+       "relSide": 1.83,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 15,
+       "velo": 63.4,
+       "spin": 1645.0,
+       "tilt": "1:00",
+       "ivb": 18.6,
+       "hb": 10.2,
+       "ext": 5.17,
+       "relH": 3.58,
+       "relSide": 1.92,
+       "eff": 69,
+       "type": "Curveball"
+      },
+      {
+       "no": 16,
+       "velo": 69.3,
+       "spin": 1694.0,
+       "tilt": "1:45",
+       "ivb": 17.3,
+       "hb": 22.4,
+       "ext": null,
+       "relH": 3.58,
+       "relSide": 2.17,
+       "eff": 99,
+       "type": "Fastball"
+      }
+     ],
+     "locations": [
+      {
+       "x": 1.4,
+       "z": 2.69,
+       "type": "Fastball"
+      },
+      {
+       "x": -1.49,
+       "z": 2.18,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.17,
+       "z": 2.22,
+       "type": "Fastball"
+      },
+      {
+       "x": 2.29,
+       "z": 3.26,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.06,
+       "z": 1.01,
+       "type": "Curveball"
+      },
+      {
+       "x": -3.19,
+       "z": 1.36,
+       "type": "Curveball"
+      },
+      {
+       "x": -1.42,
+       "z": 3.9,
+       "type": "Curveball"
+      },
+      {
+       "x": 1.29,
+       "z": 3.01,
+       "type": "Splitter"
+      },
+      {
+       "x": -1.07,
+       "z": 3.23,
+       "type": "Splitter"
+      }
+     ]
+    },
+    {
      "date": "2026-11-20",
      "sessionType": "Pitching practice",
      "total": 12,
@@ -164925,6 +165718,483 @@
   "Hudson Geiger": {
    "name": "Hudson Geiger",
    "sessions": [
+    {
+     "date": "2026-12-02",
+     "sessionType": "Pitching practice",
+     "total": 22,
+     "types": [
+      {
+       "name": "Fastball",
+       "count": 12,
+       "veloMin": 74.4,
+       "veloMax": 79.0,
+       "veloAvg": 76.5,
+       "spinMin": 1772.8,
+       "spinMax": 1955.5,
+       "spinAvg": 1848.6,
+       "ivb": 13.8,
+       "hb": 18.4,
+       "hbMaxAbs": 22.0,
+       "vertMovMaxAbs": 44.0,
+       "relH": 4.1,
+       "relSide": 3.0,
+       "ext": 5.2,
+       "effAvg": 87
+      },
+      {
+       "name": "Cutter",
+       "count": 4,
+       "veloMin": 66.0,
+       "veloMax": 69.4,
+       "veloAvg": 68.4,
+       "spinMin": 1796.1,
+       "spinMax": 1865.8,
+       "spinAvg": 1830.8,
+       "ivb": 4.0,
+       "hb": -4.2,
+       "hbMaxAbs": 7.9,
+       "vertMovMaxAbs": 67.1,
+       "relH": 4.3,
+       "relSide": 2.9,
+       "ext": 5.0,
+       "effAvg": 25
+      },
+      {
+       "name": "Changeup",
+       "count": 1,
+       "veloMin": 68.6,
+       "veloMax": 68.6,
+       "veloAvg": 68.6,
+       "spinMin": 977.9,
+       "spinMax": 977.9,
+       "spinAvg": 977.9,
+       "ivb": 5.0,
+       "hb": 15.3,
+       "hbMaxAbs": 15.3,
+       "vertMovMaxAbs": 58.0,
+       "relH": 3.6,
+       "relSide": 3.3,
+       "ext": 4.8,
+       "effAvg": 72
+      },
+      {
+       "name": "Curveball",
+       "count": 2,
+       "veloMin": 62.2,
+       "veloMax": 62.5,
+       "veloAvg": 62.4,
+       "spinMin": 1438.6,
+       "spinMax": 1540.2,
+       "spinAvg": 1489.4,
+       "ivb": 9.7,
+       "hb": -16.6,
+       "hbMaxAbs": 16.6,
+       "vertMovMaxAbs": 88.1,
+       "relH": 4.0,
+       "relSide": 3.0,
+       "ext": null,
+       "effAvg": 92
+      },
+      {
+       "name": "Sweeper",
+       "count": 3,
+       "veloMin": 64.5,
+       "veloMax": 66.8,
+       "veloAvg": 65.7,
+       "spinMin": 1977.3,
+       "spinMax": 2146.0,
+       "spinAvg": 2034.7,
+       "ivb": 1.3,
+       "hb": -19.6,
+       "hbMaxAbs": 20.8,
+       "vertMovMaxAbs": 73.4,
+       "relH": 3.6,
+       "relSide": 3.3,
+       "ext": null,
+       "effAvg": 64
+      }
+     ],
+     "pitches": [
+      {
+       "no": 1,
+       "velo": 75.5,
+       "spin": 1788.0,
+       "tilt": "2:30",
+       "ivb": 7.1,
+       "hb": 22.0,
+       "ext": 5.33,
+       "relH": 3.75,
+       "relSide": 3.42,
+       "eff": 94,
+       "type": "Fastball"
+      },
+      {
+       "no": 2,
+       "velo": 75.5,
+       "spin": 1811.0,
+       "tilt": "1:45",
+       "ivb": 14.3,
+       "hb": 17.2,
+       "ext": 5.08,
+       "relH": 4.0,
+       "relSide": 3.08,
+       "eff": 78,
+       "type": "Fastball"
+      },
+      {
+       "no": 3,
+       "velo": 75.6,
+       "spin": 1788.0,
+       "tilt": "1:45",
+       "ivb": 11.3,
+       "hb": 15.4,
+       "ext": 5.25,
+       "relH": 3.83,
+       "relSide": 3.25,
+       "eff": 85,
+       "type": "Fastball"
+      },
+      {
+       "no": 4,
+       "velo": 76.8,
+       "spin": 1876.0,
+       "tilt": "2:00",
+       "ivb": 12.2,
+       "hb": 20.8,
+       "ext": 5.17,
+       "relH": 4.08,
+       "relSide": 3.17,
+       "eff": 96,
+       "type": "Fastball"
+      },
+      {
+       "no": 5,
+       "velo": 77.4,
+       "spin": 1818.0,
+       "tilt": "1:45",
+       "ivb": 14.1,
+       "hb": 17.9,
+       "ext": null,
+       "relH": 4.0,
+       "relSide": 3.0,
+       "eff": 86,
+       "type": "Fastball"
+      },
+      {
+       "no": 6,
+       "velo": 76.4,
+       "spin": 1773.0,
+       "tilt": "1:45",
+       "ivb": 15.2,
+       "hb": 18.3,
+       "ext": 5.08,
+       "relH": 4.17,
+       "relSide": 2.92,
+       "eff": 86,
+       "type": "Fastball"
+      },
+      {
+       "no": 7,
+       "velo": 77.4,
+       "spin": 1916.0,
+       "tilt": "1:30",
+       "ivb": 16.5,
+       "hb": 18.3,
+       "ext": 5.17,
+       "relH": 4.25,
+       "relSide": 2.75,
+       "eff": 91,
+       "type": "Fastball"
+      },
+      {
+       "no": 8,
+       "velo": 79.0,
+       "spin": 1874.0,
+       "tilt": "1:45",
+       "ivb": 15.6,
+       "hb": 19.8,
+       "ext": 5.17,
+       "relH": 4.33,
+       "relSide": 2.83,
+       "eff": 98,
+       "type": "Fastball"
+      },
+      {
+       "no": 9,
+       "velo": 77.0,
+       "spin": 1851.0,
+       "tilt": "1:30",
+       "ivb": 15.9,
+       "hb": 16.5,
+       "ext": 5.67,
+       "relH": 4.42,
+       "relSide": 2.92,
+       "eff": 81,
+       "type": "Fastball"
+      },
+      {
+       "no": 10,
+       "velo": 77.9,
+       "spin": 1956.0,
+       "tilt": "1:45",
+       "ivb": 14.3,
+       "hb": 19.1,
+       "ext": 5.17,
+       "relH": 4.08,
+       "relSide": 2.92,
+       "eff": 93,
+       "type": "Fastball"
+      },
+      {
+       "no": 11,
+       "velo": 65.7,
+       "spin": 1981.0,
+       "tilt": "9:00",
+       "ivb": -0.1,
+       "hb": -19.2,
+       "ext": null,
+       "relH": 3.67,
+       "relSide": 3.17,
+       "eff": 66,
+       "type": "Sweeper"
+      },
+      {
+       "no": 12,
+       "velo": 66.8,
+       "spin": 2146.0,
+       "tilt": "8:45",
+       "ivb": -3.1,
+       "hb": -20.8,
+       "ext": null,
+       "relH": 3.5,
+       "relSide": 3.42,
+       "eff": 61,
+       "type": "Sweeper"
+      },
+      {
+       "no": 13,
+       "velo": 64.5,
+       "spin": 1977.0,
+       "tilt": "9:00",
+       "ivb": -0.6,
+       "hb": -18.8,
+       "ext": null,
+       "relH": 3.75,
+       "relSide": 3.33,
+       "eff": null,
+       "type": "Sweeper"
+      },
+      {
+       "no": 14,
+       "velo": 68.6,
+       "spin": 978.0,
+       "tilt": "2:30",
+       "ivb": 5.0,
+       "hb": 15.3,
+       "ext": 4.75,
+       "relH": 3.58,
+       "relSide": 3.33,
+       "eff": 72,
+       "type": "Changeup"
+      },
+      {
+       "no": 15,
+       "velo": 62.5,
+       "spin": 1439.0,
+       "tilt": "8:00",
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": 4.08,
+       "relSide": 3.0,
+       "eff": 92,
+       "type": "Curveball"
+      },
+      {
+       "no": 16,
+       "velo": 62.2,
+       "spin": 1540.0,
+       "tilt": "8:00",
+       "ivb": -9.7,
+       "hb": -16.6,
+       "ext": null,
+       "relH": 4.0,
+       "relSide": 3.08,
+       "eff": 91,
+       "type": "Curveball"
+      },
+      {
+       "no": 17,
+       "velo": 66.0,
+       "spin": 1796.0,
+       "tilt": "9:00",
+       "ivb": 0.5,
+       "hb": -7.9,
+       "ext": 5.0,
+       "relH": 4.25,
+       "relSide": 2.92,
+       "eff": null,
+       "type": "Cutter"
+      },
+      {
+       "no": 18,
+       "velo": 69.4,
+       "spin": null,
+       "tilt": null,
+       "ivb": 7.2,
+       "hb": -4.4,
+       "ext": 5.42,
+       "relH": 4.42,
+       "relSide": 2.83,
+       "eff": null,
+       "type": "Cutter"
+      },
+      {
+       "no": 19,
+       "velo": 69.0,
+       "spin": 1866.0,
+       "tilt": "9:30",
+       "ivb": 1.0,
+       "hb": -4.8,
+       "ext": 4.75,
+       "relH": 4.25,
+       "relSide": 2.83,
+       "eff": 25,
+       "type": "Cutter"
+      },
+      {
+       "no": 20,
+       "velo": 69.3,
+       "spin": 1831.0,
+       "tilt": "12:00",
+       "ivb": 7.5,
+       "hb": 0.3,
+       "ext": 4.92,
+       "relH": 4.33,
+       "relSide": 3.0,
+       "eff": null,
+       "type": "Cutter"
+      },
+      {
+       "no": 21,
+       "velo": 75.0,
+       "spin": 1859.0,
+       "tilt": "1:45",
+       "ivb": 14.4,
+       "hb": 19.2,
+       "ext": 5.33,
+       "relH": 4.0,
+       "relSide": 3.17,
+       "eff": 82,
+       "type": "Fastball"
+      },
+      {
+       "no": 22,
+       "velo": 74.4,
+       "spin": 1873.0,
+       "tilt": "1:30",
+       "ivb": 14.9,
+       "hb": 16.0,
+       "ext": null,
+       "relH": 3.83,
+       "relSide": 3.0,
+       "eff": 79,
+       "type": "Fastball"
+      }
+     ],
+     "locations": [
+      {
+       "x": -0.3,
+       "z": 2.3,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.41,
+       "z": 2.73,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.7,
+       "z": 1.7,
+       "type": "Fastball"
+      },
+      {
+       "x": 0.05,
+       "z": 1.33,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.23,
+       "z": 2.55,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.17,
+       "z": 2.69,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.09,
+       "z": 1.18,
+       "type": "Fastball"
+      },
+      {
+       "x": 0.71,
+       "z": 2.4,
+       "type": "Fastball"
+      },
+      {
+       "x": -1.64,
+       "z": 1.65,
+       "type": "Fastball"
+      },
+      {
+       "x": -2.55,
+       "z": 1.8,
+       "type": "Sweeper"
+      },
+      {
+       "x": -2.31,
+       "z": 2.82,
+       "type": "Sweeper"
+      },
+      {
+       "x": 0.41,
+       "z": 0.68,
+       "type": "Sweeper"
+      },
+      {
+       "x": -1.67,
+       "z": 3.72,
+       "type": "Cutter"
+      },
+      {
+       "x": -1.48,
+       "z": 3.55,
+       "type": "Cutter"
+      },
+      {
+       "x": -0.43,
+       "z": 2.88,
+       "type": "Cutter"
+      },
+      {
+       "x": 0.17,
+       "z": 1.38,
+       "type": "Cutter"
+      },
+      {
+       "x": 0.11,
+       "z": 2.22,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.19,
+       "z": 2.6,
+       "type": "Fastball"
+      }
+     ]
+    },
     {
      "date": "2026-11-25",
      "sessionType": "Pitching practice",
@@ -266852,6 +268122,334 @@
    "name": "Lucas Baker",
    "sessions": [
     {
+     "date": "2026-12-01",
+     "sessionType": "Pitching practice",
+     "total": 16,
+     "types": [
+      {
+       "name": "Fastball",
+       "count": 7,
+       "veloMin": 68.5,
+       "veloMax": 72.4,
+       "veloAvg": 70.5,
+       "spinMin": 1660.8,
+       "spinMax": 1766.0,
+       "spinAvg": 1700.3,
+       "ivb": 19.6,
+       "hb": 15.6,
+       "hbMaxAbs": 17.5,
+       "vertMovMaxAbs": 41.5,
+       "relH": 4.7,
+       "relSide": 1.4,
+       "ext": 5.8,
+       "effAvg": 92
+      },
+      {
+       "name": "Splitter",
+       "count": 5,
+       "veloMin": 64.9,
+       "veloMax": 66.4,
+       "veloAvg": 65.6,
+       "spinMin": 1020.4,
+       "spinMax": 1349.0,
+       "spinAvg": 1171.3,
+       "ivb": 12.0,
+       "hb": 12.6,
+       "hbMaxAbs": 14.2,
+       "vertMovMaxAbs": 56.1,
+       "relH": 4.7,
+       "relSide": 1.2,
+       "ext": 5.6,
+       "effAvg": 90
+      },
+      {
+       "name": "Curveball",
+       "count": 4,
+       "veloMin": 55.9,
+       "veloMax": 59.2,
+       "veloAvg": 57.4,
+       "spinMin": 1576.6,
+       "spinMax": 1692.8,
+       "spinAvg": 1645.6,
+       "ivb": 6.4,
+       "hb": -15.2,
+       "hbMaxAbs": 18.5,
+       "vertMovMaxAbs": 101.1,
+       "relH": 4.4,
+       "relSide": 1.4,
+       "ext": 5.2,
+       "effAvg": 69
+      }
+     ],
+     "pitches": [
+      {
+       "no": 1,
+       "velo": 68.5,
+       "spin": 1706.0,
+       "tilt": "1:15",
+       "ivb": 19.1,
+       "hb": 15.9,
+       "ext": 5.58,
+       "relH": 4.67,
+       "relSide": 1.58,
+       "eff": 86,
+       "type": "Fastball"
+      },
+      {
+       "no": 2,
+       "velo": 70.9,
+       "spin": 1693.0,
+       "tilt": "1:30",
+       "ivb": 18.8,
+       "hb": 16.9,
+       "ext": 5.92,
+       "relH": 4.58,
+       "relSide": 1.25,
+       "eff": 96,
+       "type": "Fastball"
+      },
+      {
+       "no": 3,
+       "velo": 71.9,
+       "spin": 1766.0,
+       "tilt": "1:00",
+       "ivb": null,
+       "hb": null,
+       "ext": 6.0,
+       "relH": 4.67,
+       "relSide": 1.5,
+       "eff": 86,
+       "type": "Fastball"
+      },
+      {
+       "no": 4,
+       "velo": 70.3,
+       "spin": 1665.0,
+       "tilt": "1:15",
+       "ivb": 18.7,
+       "hb": 16.1,
+       "ext": 5.83,
+       "relH": 4.67,
+       "relSide": 1.25,
+       "eff": 92,
+       "type": "Fastball"
+      },
+      {
+       "no": 5,
+       "velo": 72.4,
+       "spin": 1691.0,
+       "tilt": "1:30",
+       "ivb": 19.2,
+       "hb": 17.5,
+       "ext": null,
+       "relH": 4.67,
+       "relSide": 1.33,
+       "eff": 94,
+       "type": "Fastball"
+      },
+      {
+       "no": 6,
+       "velo": 64.9,
+       "spin": 1349.0,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": 5.58,
+       "relH": 4.75,
+       "relSide": 0.67,
+       "eff": 93,
+       "type": "Splitter"
+      },
+      {
+       "no": 7,
+       "velo": 65.0,
+       "spin": 1046.0,
+       "tilt": "1:45",
+       "ivb": 11.5,
+       "hb": 14.2,
+       "ext": 5.67,
+       "relH": 4.67,
+       "relSide": 1.08,
+       "eff": 85,
+       "type": "Splitter"
+      },
+      {
+       "no": 8,
+       "velo": 65.7,
+       "spin": 1020.0,
+       "tilt": "1:30",
+       "ivb": 12.5,
+       "hb": 11.0,
+       "ext": 5.75,
+       "relH": 4.67,
+       "relSide": 1.58,
+       "eff": 96,
+       "type": "Splitter"
+      },
+      {
+       "no": 9,
+       "velo": 59.2,
+       "spin": 1693.0,
+       "tilt": "8:15",
+       "ivb": -4.6,
+       "hb": -11.7,
+       "ext": 5.0,
+       "relH": 4.5,
+       "relSide": 1.33,
+       "eff": 50,
+       "type": "Curveball"
+      },
+      {
+       "no": 10,
+       "velo": 57.5,
+       "spin": 1691.0,
+       "tilt": "8:15",
+       "ivb": -6.5,
+       "hb": -15.2,
+       "ext": null,
+       "relH": 4.33,
+       "relSide": 1.25,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 11,
+       "velo": 55.9,
+       "spin": 1577.0,
+       "tilt": "8:30",
+       "ivb": -6.3,
+       "hb": -18.5,
+       "ext": 5.17,
+       "relH": 4.42,
+       "relSide": 1.33,
+       "eff": 80,
+       "type": "Curveball"
+      },
+      {
+       "no": 12,
+       "velo": 56.9,
+       "spin": 1622.0,
+       "tilt": "8:00",
+       "ivb": -8.2,
+       "hb": -15.5,
+       "ext": 5.5,
+       "relH": 4.5,
+       "relSide": 1.5,
+       "eff": 78,
+       "type": "Curveball"
+      },
+      {
+       "no": 13,
+       "velo": 66.4,
+       "spin": 1279.0,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": 5.42,
+       "relH": 4.83,
+       "relSide": 1.33,
+       "eff": 86,
+       "type": "Splitter"
+      },
+      {
+       "no": 14,
+       "velo": 66.1,
+       "spin": 1162.0,
+       "tilt": "2:00",
+       "ivb": null,
+       "hb": null,
+       "ext": 5.5,
+       "relH": 4.75,
+       "relSide": 1.17,
+       "eff": 90,
+       "type": "Splitter"
+      },
+      {
+       "no": 15,
+       "velo": 70.1,
+       "spin": 1661.0,
+       "tilt": "1:00",
+       "ivb": 20.9,
+       "hb": 13.3,
+       "ext": 5.83,
+       "relH": 4.67,
+       "relSide": 1.5,
+       "eff": 97,
+       "type": "Fastball"
+      },
+      {
+       "no": 16,
+       "velo": 69.5,
+       "spin": 1719.0,
+       "tilt": "1:15",
+       "ivb": 20.6,
+       "hb": 14.0,
+       "ext": 5.67,
+       "relH": 4.75,
+       "relSide": 1.25,
+       "eff": 93,
+       "type": "Fastball"
+      }
+     ],
+     "locations": [
+      {
+       "x": 2.6,
+       "z": 1.87,
+       "type": "Fastball"
+      },
+      {
+       "x": 2.39,
+       "z": 4.03,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.45,
+       "z": 3.26,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.44,
+       "z": 2.19,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.43,
+       "z": 1.87,
+       "type": "Splitter"
+      },
+      {
+       "x": 0.89,
+       "z": 0.95,
+       "type": "Splitter"
+      },
+      {
+       "x": 0.12,
+       "z": 3.46,
+       "type": "Curveball"
+      },
+      {
+       "x": 0.86,
+       "z": 3.87,
+       "type": "Curveball"
+      },
+      {
+       "x": 2.22,
+       "z": 2.37,
+       "type": "Curveball"
+      },
+      {
+       "x": 1.72,
+       "z": 2.35,
+       "type": "Fastball"
+      },
+      {
+       "x": 1.68,
+       "z": 2.02,
+       "type": "Fastball"
+      }
+     ]
+    },
+    {
      "date": "2026-11-18",
      "sessionType": "Pitching practice",
      "total": 6,
@@ -341017,6 +342615,478 @@
   "Shane Maxwell": {
    "name": "Shane Maxwell",
    "sessions": [
+    {
+     "date": "2026-12-01",
+     "sessionType": "Pitching practice",
+     "total": 22,
+     "types": [
+      {
+       "name": "Fastball",
+       "count": 8,
+       "veloMin": 69.1,
+       "veloMax": 73.0,
+       "veloAvg": 70.8,
+       "spinMin": 1631.1,
+       "spinMax": 1824.8,
+       "spinAvg": 1692.3,
+       "ivb": 16.6,
+       "hb": 13.8,
+       "hbMaxAbs": 17.0,
+       "vertMovMaxAbs": 44.5,
+       "relH": 4.5,
+       "relSide": 1.7,
+       "ext": 5.9,
+       "effAvg": 81
+      },
+      {
+       "name": "Sinker",
+       "count": 4,
+       "veloMin": 67.6,
+       "veloMax": 69.0,
+       "veloAvg": 68.4,
+       "spinMin": 1567.9,
+       "spinMax": 1609.8,
+       "spinAvg": 1592.4,
+       "ivb": 10.6,
+       "hb": 20.1,
+       "hbMaxAbs": 22.3,
+       "vertMovMaxAbs": 52.1,
+       "relH": 4.4,
+       "relSide": 1.9,
+       "ext": 5.5,
+       "effAvg": 81
+      },
+      {
+       "name": "Slider",
+       "count": 3,
+       "veloMin": 56.4,
+       "veloMax": 58.1,
+       "veloAvg": 57.1,
+       "spinMin": 1488.6,
+       "spinMax": 1644.7,
+       "spinAvg": 1567.6,
+       "ivb": 3.6,
+       "hb": -12.7,
+       "hbMaxAbs": 14.3,
+       "vertMovMaxAbs": 92.1,
+       "relH": 4.4,
+       "relSide": 2.0,
+       "ext": 5.0,
+       "effAvg": 57
+      },
+      {
+       "name": "Changeup",
+       "count": 4,
+       "veloMin": 62.3,
+       "veloMax": 64.0,
+       "veloAvg": 63.3,
+       "spinMin": 1367.2,
+       "spinMax": 1500.0,
+       "spinAvg": 1430.1,
+       "ivb": 6.9,
+       "hb": 17.6,
+       "hbMaxAbs": 19.9,
+       "vertMovMaxAbs": 71.0,
+       "relH": 4.5,
+       "relSide": 1.8,
+       "ext": 5.9,
+       "effAvg": 80
+      },
+      {
+       "name": "Curveball",
+       "count": 3,
+       "veloMin": 55.2,
+       "veloMax": 57.6,
+       "veloAvg": 56.8,
+       "spinMin": 1714.4,
+       "spinMax": 1714.4,
+       "spinAvg": 1714.4,
+       "ivb": null,
+       "hb": null,
+       "hbMaxAbs": null,
+       "vertMovMaxAbs": null,
+       "relH": 4.6,
+       "relSide": 1.6,
+       "ext": 5.0,
+       "effAvg": 62
+      }
+     ],
+     "pitches": [
+      {
+       "no": 1,
+       "velo": 73.0,
+       "spin": 1825.0,
+       "tilt": "1:15",
+       "ivb": 17.3,
+       "hb": 13.7,
+       "ext": 5.83,
+       "relH": 4.42,
+       "relSide": 1.83,
+       "eff": 85,
+       "type": "Fastball"
+      },
+      {
+       "no": 2,
+       "velo": 70.2,
+       "spin": 1643.0,
+       "tilt": "1:15",
+       "ivb": 18.2,
+       "hb": 12.5,
+       "ext": 5.75,
+       "relH": 4.5,
+       "relSide": 1.67,
+       "eff": 75,
+       "type": "Fastball"
+      },
+      {
+       "no": 3,
+       "velo": 71.5,
+       "spin": 1653.0,
+       "tilt": "1:15",
+       "ivb": 18.7,
+       "hb": 13.9,
+       "ext": 6.08,
+       "relH": 4.67,
+       "relSide": 1.67,
+       "eff": 84,
+       "type": "Fastball"
+      },
+      {
+       "no": 4,
+       "velo": 71.5,
+       "spin": 1685.0,
+       "tilt": "2:00",
+       "ivb": null,
+       "hb": null,
+       "ext": 6.17,
+       "relH": 4.42,
+       "relSide": 1.75,
+       "eff": 82,
+       "type": "Fastball"
+      },
+      {
+       "no": 5,
+       "velo": 71.0,
+       "spin": 1752.0,
+       "tilt": "1:15",
+       "ivb": 16.6,
+       "hb": 13.9,
+       "ext": 5.67,
+       "relH": 4.42,
+       "relSide": 1.67,
+       "eff": 81,
+       "type": "Fastball"
+      },
+      {
+       "no": 6,
+       "velo": 68.2,
+       "spin": 1568.0,
+       "tilt": "2:15",
+       "ivb": 10.1,
+       "hb": 22.3,
+       "ext": 5.33,
+       "relH": 4.25,
+       "relSide": 1.92,
+       "eff": 79,
+       "type": "Sinker"
+      },
+      {
+       "no": 7,
+       "velo": 67.6,
+       "spin": 1610.0,
+       "tilt": "1:45",
+       "ivb": 13.6,
+       "hb": 16.9,
+       "ext": 5.67,
+       "relH": 4.42,
+       "relSide": 2.08,
+       "eff": 76,
+       "type": "Sinker"
+      },
+      {
+       "no": 8,
+       "velo": 69.0,
+       "spin": 1600.0,
+       "tilt": "2:00",
+       "ivb": 10.8,
+       "hb": 20.5,
+       "ext": 5.42,
+       "relH": 4.5,
+       "relSide": 1.92,
+       "eff": 90,
+       "type": "Sinker"
+      },
+      {
+       "no": 9,
+       "velo": 68.8,
+       "spin": 1592.0,
+       "tilt": "2:15",
+       "ivb": 8.1,
+       "hb": 20.7,
+       "ext": 5.58,
+       "relH": 4.5,
+       "relSide": 1.92,
+       "eff": 80,
+       "type": "Sinker"
+      },
+      {
+       "no": 10,
+       "velo": 57.6,
+       "spin": 1714.0,
+       "tilt": "9:00",
+       "ivb": null,
+       "hb": null,
+       "ext": 5.0,
+       "relH": 4.33,
+       "relSide": 1.92,
+       "eff": 62,
+       "type": "Curveball"
+      },
+      {
+       "no": 11,
+       "velo": 55.2,
+       "spin": null,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": 4.83,
+       "relSide": 1.42,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 12,
+       "velo": 57.6,
+       "spin": null,
+       "tilt": null,
+       "ivb": null,
+       "hb": null,
+       "ext": null,
+       "relH": 4.67,
+       "relSide": 1.42,
+       "eff": null,
+       "type": "Curveball"
+      },
+      {
+       "no": 13,
+       "velo": 63.9,
+       "spin": 1423.0,
+       "tilt": "2:15",
+       "ivb": 7.2,
+       "hb": 19.9,
+       "ext": 6.0,
+       "relH": 4.5,
+       "relSide": 1.75,
+       "eff": 86,
+       "type": "Changeup"
+      },
+      {
+       "no": 14,
+       "velo": 62.3,
+       "spin": null,
+       "tilt": null,
+       "ivb": 10.3,
+       "hb": 13.9,
+       "ext": 6.17,
+       "relH": 4.5,
+       "relSide": 1.83,
+       "eff": null,
+       "type": "Changeup"
+      },
+      {
+       "no": 15,
+       "velo": 63.0,
+       "spin": 1500.0,
+       "tilt": "2:15",
+       "ivb": 8.4,
+       "hb": 18.9,
+       "ext": 5.75,
+       "relH": 4.67,
+       "relSide": 1.92,
+       "eff": 82,
+       "type": "Changeup"
+      },
+      {
+       "no": 16,
+       "velo": 64.0,
+       "spin": 1367.0,
+       "tilt": "3:15",
+       "ivb": -1.8,
+       "hb": 17.8,
+       "ext": 5.83,
+       "relH": 4.5,
+       "relSide": 1.75,
+       "eff": 73,
+       "type": "Changeup"
+      },
+      {
+       "no": 17,
+       "velo": 56.8,
+       "spin": 1569.0,
+       "tilt": "10:00",
+       "ivb": 6.3,
+       "hb": -11.4,
+       "ext": 5.08,
+       "relH": 4.42,
+       "relSide": 2.08,
+       "eff": 55,
+       "type": "Slider"
+      },
+      {
+       "no": 18,
+       "velo": 58.1,
+       "spin": 1645.0,
+       "tilt": "9:15",
+       "ivb": 2.2,
+       "hb": -12.3,
+       "ext": 5.58,
+       "relH": 4.33,
+       "relSide": 1.92,
+       "eff": 50,
+       "type": "Slider"
+      },
+      {
+       "no": 19,
+       "velo": 56.4,
+       "spin": 1489.0,
+       "tilt": "9:15",
+       "ivb": 2.1,
+       "hb": -14.3,
+       "ext": 4.42,
+       "relH": 4.42,
+       "relSide": 2.08,
+       "eff": 65,
+       "type": "Slider"
+      },
+      {
+       "no": 20,
+       "velo": 69.1,
+       "spin": 1631.0,
+       "tilt": "1:15",
+       "ivb": 14.4,
+       "hb": 12.0,
+       "ext": 5.92,
+       "relH": 4.5,
+       "relSide": 1.67,
+       "eff": 78,
+       "type": "Fastball"
+      },
+      {
+       "no": 21,
+       "velo": 70.8,
+       "spin": 1696.0,
+       "tilt": "1:30",
+       "ivb": 17.0,
+       "hb": 17.0,
+       "ext": 5.83,
+       "relH": 4.33,
+       "relSide": 1.92,
+       "eff": 85,
+       "type": "Fastball"
+      },
+      {
+       "no": 22,
+       "velo": 69.5,
+       "spin": 1654.0,
+       "tilt": "1:30",
+       "ivb": 14.2,
+       "hb": 13.2,
+       "ext": 5.67,
+       "relH": 4.58,
+       "relSide": 1.67,
+       "eff": 76,
+       "type": "Fastball"
+      }
+     ],
+     "locations": [
+      {
+       "x": -1.38,
+       "z": 2.8,
+       "type": "Fastball"
+      },
+      {
+       "x": -0.37,
+       "z": 1.15,
+       "type": "Fastball"
+      },
+      {
+       "x": 0.62,
+       "z": 3.45,
+       "type": "Fastball"
+      },
+      {
+       "x": 2.98,
+       "z": 4.17,
+       "type": "Fastball"
+      },
+      {
+       "x": 2.36,
+       "z": 2.99,
+       "type": "Sinker"
+      },
+      {
+       "x": 1.99,
+       "z": 4.14,
+       "type": "Sinker"
+      },
+      {
+       "x": 1.83,
+       "z": 0.88,
+       "type": "Sinker"
+      },
+      {
+       "x": 2.92,
+       "z": 2.94,
+       "type": "Sinker"
+      },
+      {
+       "x": 1.48,
+       "z": 0.81,
+       "type": "Changeup"
+      },
+      {
+       "x": 1.26,
+       "z": 2.93,
+       "type": "Changeup"
+      },
+      {
+       "x": 0.53,
+       "z": 1.25,
+       "type": "Changeup"
+      },
+      {
+       "x": 0.25,
+       "z": 2.51,
+       "type": "Slider"
+      },
+      {
+       "x": -2.89,
+       "z": 0.75,
+       "type": "Slider"
+      },
+      {
+       "x": 2.18,
+       "z": 1.25,
+       "type": "Slider"
+      },
+      {
+       "x": 1.08,
+       "z": 1.88,
+       "type": "Fastball"
+      },
+      {
+       "x": 0.21,
+       "z": 1.3,
+       "type": "Fastball"
+      },
+      {
+       "x": 2.68,
+       "z": 2.63,
+       "type": "Fastball"
+      }
+     ]
+    },
     {
      "date": "2026-11-23",
      "sessionType": "Pitching practice",
