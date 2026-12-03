@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncDate": "2026-12-02T06:46:22.182922+00:00",
+    "syncDate": "2026-12-03T11:15:28.874584+00:00",
     "source": "VALD DynaMo",
     "totalAthletes": 172
   },
@@ -18028,6 +18028,88 @@
       "group": "hs",
       "dob": "2010-06-17",
       "tests": [
+        {
+          "date": "2026-12-02",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                496.1,
+                null
+              ],
+              "peakLbs": [
+                111.5,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                3323,
+                null
+              ],
+              "ttp": [
+                0.74,
+                null
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                480.5,
+                null
+              ],
+              "peakLbs": [
+                108.0,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                3344,
+                null
+              ],
+              "ttp": [
+                1.95,
+                null
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                506.9,
+                null
+              ],
+              "peakLbs": [
+                114.0,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                3206,
+                null
+              ],
+              "ttp": [
+                0.74,
+                null
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        },
         {
           "date": "2026-11-09",
           "type": "Shoulder Strength Baseline",
