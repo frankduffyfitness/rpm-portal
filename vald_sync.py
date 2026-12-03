@@ -1,4 +1,4 @@
-# sync-trigger: 2026-12-01 Jacob Luyando evaluation
+# sync-trigger: 2026-12-03 Jordan Steiger jump data (scheduled sync skipped)
 #!/usr/bin/env python3
 # Suppress blake2 hash warnings on macOS Python 3.14
 import warnings
