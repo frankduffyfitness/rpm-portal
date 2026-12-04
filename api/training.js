@@ -71,7 +71,7 @@
  *                                   that don't send it (the written check, the drafting run).
  * GET  ?op=board                         -> {rows: [...], status: {rowId: log progress}}   coach
  * POST {op:"createIntakes", labels: [..], kind, event?} -> {made: [{id, label, token}]}     coach
- * POST {op:"intakeUpdate", intakeId, kind?, event?, reviewed?, archived?} -> {intake}       coach
+ * POST {op:"intakeUpdate", intakeId, kind?, event?, reviewed?, archived?, dob?} -> {intake}  coach
  *   (intake docs may carry kind eval|remote, event "Oct 17 Eval", reviewedAt, archived)
  * POST {op:"boardPut", row}              (adds, or updates row.id)  -> {row}               coach
  * POST {op:"boardDelete", rowId}                                                          coach
@@ -302,6 +302,12 @@ async function write(body, who) {
       if ("event" in body) next.event = str(body.event, 60) || null;
       if ("reviewed" in body) next.reviewedAt = body.reviewed ? new Date().toISOString() : null;
       if ("archived" in body) next.archived = !!body.archived;
+      // Coach correction of a mistyped birthday (e.g. the current year picked by accident).
+      if ("dob" in body) {
+        if (!/^(19|20)\d{2}-\d{2}-\d{2}$/.test(body.dob || "")) throw fail(400, "Bad date of birth");
+        next.answers = { ...(rec.answers || {}), dob: body.dob };
+        next.dobCorrectedAt = new Date().toISOString();
+      }
       await redis([["HSET", "intakes", body.intakeId, json(next)]]);
       return { intake: publicIntake(next) };
     }
