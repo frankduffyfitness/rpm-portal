@@ -1,4 +1,4 @@
-# sync-trigger: 2026-12-01 Jacob Luyando evaluation
+# sync-trigger: 2026-12-05 Zach Kohler evaluation
 #!/usr/bin/env python3
 """
 VALD DynaMo → dynamo_portal.json  (staff-only shoulder-strength page)
