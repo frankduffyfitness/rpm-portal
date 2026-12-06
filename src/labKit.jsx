@@ -1,12 +1,14 @@
 // ─── Swing Lab kit ───────────────────────────────────────────────────────────
 // Tokens and small shared pieces for the Swing Lab tabs (SwingLab.jsx = Blast Motion,
-// RapsodoLab.jsx = Rapsodo). Split out 11/18/26 so both tabs keep one look.
+// RapsodoLab.jsx = Rapsodo, ModelLab.jsx = Model Data). Split out 11/18/26 so both tabs keep one look.
 import { useEffect, useState } from "react";
 
 export const T = { bg: "#0A0C10", card: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", line: "rgba(255,255,255,0.06)",
   text: "#E0E0E0", white: "#fff", muted: "#8A8F98", dim: "#6B7280", faint: "#4a4f57",
   green: "#4FFFB0", blue: "#60A5FA", amber: "#FFB020", orange: "#FF8C42", red: "#FF4D4D", purple: "#A78BFA" };
 export const FONT = "'DM Sans','Helvetica Neue',sans-serif";
+export const GROUP_COLOR = { Hitter: T.green, "2W": T.blue, PO: T.purple, Staff: T.muted };
+export const GROUP_LABEL = { Hitter: "Hitter", "2W": "Two-way", PO: "Pitcher only", Staff: "Staff" };
 
 export const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 export const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };

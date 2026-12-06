@@ -15,11 +15,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import SWING_DATA from "./swing_data.json";
 import { swingModel, TAU_END, BAT_LEN, SWEET, UP, rad, vadd, vsub, vmul, vdot, vcross, vnorm } from "./swingModel.js";
-import { T, FONT, mean, sd, shortDate, fmt, ord, clamp, SCENE_BG, eyebrow, Card, MetricCard, useMeasure, pillStyle, Segmented, AnalysisCard } from "./labKit.jsx";
+import { T, FONT, mean, sd, shortDate, fmt, ord, clamp, SCENE_BG, eyebrow, Card, MetricCard, useMeasure, pillStyle, Segmented, AnalysisCard, GROUP_COLOR, GROUP_LABEL } from "./labKit.jsx";
 import { RapsodoTab, RAPSODO_DEFAULT, hasRapsodoHitter } from "./RapsodoLab.jsx";
-
-const GROUP_COLOR = { Hitter: T.green, "2W": T.blue, PO: T.purple, Staff: T.muted };
-const GROUP_LABEL = { Hitter: "Hitter", "2W": "Two-way", PO: "Pitcher only", Staff: "Staff" };
+import { ModelTab } from "./ModelLab.jsx";
 
 // dir: +1 higher is better, -1 lower is better, 0 = shape (no better/worse here; that's a hitting coach's read).
 // `mlb` = the big-league reference line under each card (Frank, 11/17/26). Sources:
@@ -771,30 +769,37 @@ function BlastTab({ name, setName }) {
 
 // Two devices, two tabs (Frank, 11/18/26). They stay separate until enough hitters have
 // both on the same swings; then the page can join them. /swinglab#rapsodo opens the second tab.
-const TABS = [["blast", "Blast Motion"], ["rapsodo", "Rapsodo"]];
+// Third tab (Frank, 12/6/26): the bat speed model's data so far and its two gates, descriptive
+// only until they pass. /swinglab#model opens it.
+const TABS = [["blast", "Blast Motion"], ["rapsodo", "Rapsodo"], ["model", "Model Data"]];
+const tabFromHash = () => { try { const h = window.location.hash.slice(1); return TABS.some(([v]) => v === h) ? h : "blast"; } catch (e) { return "blast"; } };
 
 function SwingLab({ logo }) {
-  const [tab, setTab] = useState(() => { try { return window.location.hash === "#rapsodo" ? "rapsodo" : "blast"; } catch (e) { return "blast"; } });
+  const [tab, setTab] = useState(tabFromHash);
   const [blastName, setBlastName] = useState("Luke Desjardins");
   const [rapName, setRapName] = useState(RAPSODO_DEFAULT);
+  const show = (next) => {
+    setTab(next);
+    try { window.history.replaceState(null, "", window.location.pathname + (next === "blast" ? "" : "#" + next)); } catch (e) {}
+  };
   const go = (next) => {
     if (next === tab) return;
-    // Keep the same hitter open when the other device has him too.
-    if (next === "rapsodo" && hasRapsodoHitter(blastName)) setRapName(blastName);
-    if (next === "blast" && TESTERS.some((x) => x.name === rapName)) setBlastName(rapName);
-    setTab(next);
-    try { window.history.replaceState(null, "", window.location.pathname + (next === "rapsodo" ? "#rapsodo" : "")); } catch (e) {}
+    // Moving between the two devices keeps the same hitter open when the other one has him too.
+    if (next === "rapsodo" && tab === "blast" && hasRapsodoHitter(blastName)) setRapName(blastName);
+    if (next === "blast" && tab === "rapsodo" && TESTERS.some((x) => x.name === rapName)) setBlastName(rapName);
+    show(next);
   };
+  const openSwings = (name) => { setBlastName(name); show("blast"); window.scrollTo({ top: 0 }); };
   return (
     <Shell logo={logo}>
-      <div role="tablist" aria-label="Device" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
+      <div role="tablist" aria-label="Swing Lab section" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
         {TABS.map(([v, text], i) => (
           <button key={v} type="button" role="tab" id={"tab-" + v} aria-selected={tab === v} onClick={() => go(v)}
-            style={{ ...pillStyle(tab === v), fontSize: 13, fontWeight: 700, minHeight: 44, borderLeft: i ? "1px solid rgba(255,255,255,0.08)" : "none" }}>{text}</button>
+            style={{ ...pillStyle(tab === v), fontSize: 13, fontWeight: 700, minHeight: 44, padding: "9px 6px", borderLeft: i ? "1px solid rgba(255,255,255,0.08)" : "none" }}>{text}</button>
         ))}
       </div>
       <div role="tabpanel" aria-labelledby={"tab-" + tab}>
-        {tab === "blast" ? <BlastTab name={blastName} setName={setBlastName} /> : <RapsodoTab name={rapName} setName={setRapName} />}
+        {tab === "blast" ? <BlastTab name={blastName} setName={setBlastName} /> : tab === "rapsodo" ? <RapsodoTab name={rapName} setName={setRapName} /> : <ModelTab onOpen={openSwings} />}
       </div>
     </Shell>
   );
