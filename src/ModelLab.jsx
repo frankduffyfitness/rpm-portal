@@ -57,8 +57,11 @@ function pairOf(r) {
   }
   return null;
 }
-const PAIRED = FAC.map((r) => ({ r, pair: pairOf(r) })).filter((x) => x.pair);
-const FIT_READY = FAC.filter((r) => r.fac.length >= FIT_SESSIONS);
+// Both gates count sessions by the bat they were swung on, not by who swung: anyone with sessions on the
+// facility (control) bat counts, staff and pitchers only included (Frank, 12/6/26).
+const ON_FAC = ROWS.filter((r) => r.fac.length).sort((a, b) => b.bs - a.bs);
+const PAIRED = ON_FAC.map((r) => ({ r, pair: pairOf(r) })).filter((x) => x.pair);
+const FIT_READY = ON_FAC.filter((r) => r.fac.length >= FIT_SESSIONS);
 
 const INPUTS = {
   ci: { tab: "Impulse", axis: "Concentric impulse (N·s)", dp: 1, tick: 0, unit: " N·s", date: "ciDate",
@@ -116,7 +119,7 @@ function Gate({ label, done, of, what, children }) {
 }
 
 function Gates() {
-  const two = FAC.filter((r) => r.fac.length === 2).length, one = FAC.filter((r) => r.fac.length === 1).length;
+  const two = ON_FAC.filter((r) => r.fac.length === 2).length, one = ON_FAC.filter((r) => r.fac.length === 1).length;
   const noGrip = FAC.filter((r) => r.grip == null), oneHand = FAC.filter((r) => r.oneHand);
   const bothHands = FAC.length - noGrip.length - oneHand.length;
   return (
@@ -132,7 +135,7 @@ function Gates() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)", columnGap: 22, rowGap: 18 }}>
         <div style={divider(0)}>
-          <Gate label="Reliability check" done={PAIRED.length} of={PAIRS_NEEDED} what={`Hitters with two sessions ${RETEST[0]} to ${RETEST[1]} days apart on the same bat and sensor.`}>
+          <Gate label="Reliability check" done={PAIRED.length} of={PAIRS_NEEDED} what={`Testers with two sessions ${RETEST[0]} to ${RETEST[1]} days apart on the facility bat, same sensor. Staff and pitchers only count.`}>
             {PAIRED.length ? PAIRED.map(({ r, pair }) => { const d = pair.second.bs - pair.first.bs; return `${r.name}, ${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} mph over ${pair.gap} days`; }).join(". ") + "." : "No pairs yet."}
           </Gate>
         </div>
@@ -157,7 +160,7 @@ function Gates() {
 function Retests() {
   const [open, setOpen] = useState(false);
   const today = dayNum(todayIso());
-  const need = FAC.filter((r) => !pairOf(r)).map((r) => {
+  const need = ON_FAC.filter((r) => !pairOf(r)).map((r) => {
     const last = r.fac[r.fac.length - 1], since = today - dayNum(last.date);
     return { r, last, since, from: isoOf(dayNum(last.date) + RETEST[0]), to: isoOf(dayNum(last.date) + RETEST[1]) };
   });
@@ -169,7 +172,7 @@ function Retests() {
   return (
     <Panel>{(wide) => (<>
       <div style={panelTitle}>Retest Windows</div>
-      <div style={panelSub}>A second session counts toward the reliability check only if it lands {RETEST[0]} to {RETEST[1]} days after the last one.</div>
+      <div style={panelSub}>A second session counts toward the reliability check only if it lands {RETEST[0]} to {RETEST[1]} days after the last one, on the facility bat.</div>
       {days.length === 0 && <div style={{ fontSize: 12, color: T.dim, padding: "4px 0 12px" }}>Nobody is inside a retest window today.</div>}
       {days.map(({ last, since, from, to, who }) => {
         const isOpen = since >= RETEST[0], left = RETEST[1] - since;
