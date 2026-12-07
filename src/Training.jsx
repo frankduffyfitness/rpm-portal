@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BullpenBoard } from "./Bullpen.jsx";
 import { IntakesPanel } from "./Intake.jsx";
+import { SideSwitch, ThrowingSheets, ThrowingTab } from "./Throwing.jsx";
 import BOARD_DATA from "./board_data.json";
 
 const PW_KEY = "rpm_staff_pw";
@@ -925,7 +926,7 @@ function AthleteLinks({ A, pw, onLocked }) {
     catch (e) { setMsg("Press and hold the link to copy it."); }
   };
   return (
-    <Section title={`${first}'s logging link`} subtitle={`A private link ${first} opens on their phone to see this program and log sets. It only opens ${first}'s own log. Anyone holding the link can log for ${first}, so send it only to them.`}>
+    <Section title={`${first}'s logging link`} subtitle={`A private link ${first} opens on their phone to see their program (lifting and throwing) and log sets. It only opens ${first}'s own log. Anyone holding the link can log for ${first}, so send it only to them.`}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <button className="tb" disabled={busy} onClick={create}>{count ? "Make a new link" : "Make a link"}</button>
         {count > 0 && <button className="tb" disabled={busy} onClick={revoke}>Turn off links</button>}
@@ -948,6 +949,7 @@ function AthleteView({ id, pw, ctx, onBack, onLocked, start }) {
   const [A, setA] = useState(null);
   const [err, setErr] = useState(null);
   const [tab, setTab] = useState("log");
+  const [side, setSide] = useState(null);  // lift | throw; null = whichever the athlete has
   useEffect(() => {
     let live = true;
     api(pw, { query: { op: "athlete", id } }).then((d) => live && setA(d)).catch((e) => { if (e.status === 401) onLocked(); else if (live) setErr(e.message); });
@@ -960,16 +962,22 @@ function AthleteView({ id, pw, ctx, onBack, onLocked, start }) {
   const onA = (fn) => setA((a) => fn(a));
   const logged = M.sessions.filter((s) => M.sessionStats(A.programs[s.month], s.day, s.week).done > 0).length;
   const range = M.months.length > 1 ? `${M.months[0].label.split(" ")[0]} to ${M.months[M.months.length - 1].label}` : (M.months[0] || {}).label || "";
+  const hasLift = M.months.length > 0, hasThrow = !!A.throwing;
+  const view = hasLift && hasThrow ? side || "lift" : hasThrow ? "throw" : "lift";
   return (
     <div>
       <button style={backBtn} onClick={onBack}>{"←"} All athletes</button>
       <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: "#4FFFB0", textTransform: "uppercase" }}>Training</div>
       <div style={{ fontSize: 24, fontWeight: 800, color: "#fff", marginTop: 3 }}>{A.athlete.name}</div>
-      <div style={{ fontSize: 12, color: "#8A9099", marginTop: 5 }}>{range} · {logged} of {M.sessions.length} sessions logged{A.athlete.trainingMax ? ` · training max ${A.athlete.trainingMax}` : ""}</div>
+      <div style={{ fontSize: 12, color: "#8A9099", marginTop: 5 }}>{hasLift ? `${range} · ${logged} of ${M.sessions.length} sessions logged${A.athlete.trainingMax ? ` · training max ${A.athlete.trainingMax}` : ""}` : hasThrow ? "Throwing program only · no lifting program loaded" : "No program loaded yet"}</div>
+      {hasLift && hasThrow && <SideSwitch side={view} onSide={setSide} />}
+      {view === "throw" && <ThrowingTab pw={pw} id={id} role="coach" onLocked={onLocked} />}
+      {view === "lift" && hasLift && <>
       <div className="tabs">
         {[["log", "📝 Log a session"], ...(M.months.some(isCal) ? [] : [["progress", "📈 Progress"]])].map(([k2, l]) => <button key={k2} aria-pressed={tab === k2} onClick={() => setTab(k2)}>{l}</button>)}
       </div>
       {tab === "log" ? <Logger A={A} M={M} ctx={ctx} pw={pw} onSaved={onSaved} onLocked={onLocked} start={start} role="coach" onA={onA} /> : <Progress A={A} M={M} ctx={ctx} />}
+      </>}
       <AthleteLinks A={A} pw={pw} onLocked={onLocked} />
     </div>
   );
@@ -990,6 +998,7 @@ export function AthleteLogPage({ ctx, logo }) {
   const [A, setA] = useState(null);
   const [err, setErr] = useState(null);
   const [tab, setTab] = useState("log");
+  const [side, setSide] = useState(null);  // lift | throw; null = whichever they have
   const [jump, setJump] = useState(null);
   const dead = "This link doesn't work anymore. Ask Coach Frank for a new one.";
   useEffect(() => {
@@ -1018,6 +1027,10 @@ export function AthleteLogPage({ ctx, logo }) {
           <div>
             <div style={{ fontSize: 24, fontWeight: 800, color: "#fff" }}>{A.athlete.name}</div>
             <div style={{ fontSize: 12, color: "#8A9099", marginTop: 5 }}>{M.months.map((p) => p.label).join(" · ")}</div>
+            {M.months.length > 0 && A.throwing && <SideSwitch side={side || "lift"} onSide={setSide} />}
+            {(M.months.length > 0 && A.throwing ? side === "throw" : !!A.throwing) && <ThrowingTab pw={token} role="athlete" onLocked={() => setErr(dead)} />}
+            {M.months.length === 0 && !A.throwing && <div style={{ fontSize: 14, color: "#8A8F98", padding: "24px 0", lineHeight: 1.5 }}>Your program isn't loaded yet. Check back soon.</div>}
+            {M.months.length > 0 && !(A.throwing && side === "throw") && <>
             {replies.length > 0 && (
               <div style={{ marginTop: 14, border: "1px solid rgba(96,165,250,0.4)", background: "rgba(96,165,250,0.06)", borderRadius: 14, padding: "10px 12px 4px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
@@ -1025,7 +1038,7 @@ export function AthleteLogPage({ ctx, logo }) {
                   <div style={{ fontSize: 13, fontWeight: 800, color: "#fff" }}>New from your coach</div>
                 </div>
                 {replies.map((r) => (
-                  <button key={r.month + r.key} onClick={() => { setTab("log"); setJump({ month: r.month, key: r.key, msg: true, n: Date.now() }); }}
+                  <button key={r.month + r.key} onClick={() => { setSide("lift"); setTab("log"); setJump({ month: r.month, key: r.key, msg: true, n: Date.now() }); }}
                     style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, borderTop: "1px solid rgba(255,255,255,0.06)", padding: "8px 0", cursor: "pointer", color: "inherit", font: "inherit" }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: COACH_COLOR[r.last.coach] || "#fff" }}>{r.last.coach} replied · {sessLabel(r.key)} ({monShort(r.month)})</div>
                     <div style={{ fontSize: 13, color: "#E0E0E0", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.last.text}</div>
@@ -1038,6 +1051,7 @@ export function AthleteLogPage({ ctx, logo }) {
             </div>
             {tab === "log" ? <Logger key={jump ? jump.n : "x"} A={A} M={M} ctx={ctx} pw={token} onSaved={onSaved} onLocked={() => setErr(dead)} start={jump} role="athlete" onA={onA} /> : <Progress A={A} M={M} ctx={ctx} />}
             <div style={{ fontSize: 11, color: "#4A4F57", margin: "24px 0 40px", lineHeight: 1.5 }}>Your sets save as you type. Only you and your coach can see this log.</div>
+            </>}
           </div>
         )}
       </div>
@@ -1471,13 +1485,14 @@ export default function TrainingSection({ ctx }) {
   const [tab, setTabState] = useState(() => { try { return localStorage.getItem("rpm_coach_tab") || "schedule"; } catch (e) { return "schedule"; } });
   const setTab = (t) => { setTabState(t); try { localStorage.setItem("rpm_coach_tab", t); } catch (e) {} };
   const lock = (msg) => { setPw(""); setPwState(""); setIndex(null); setSel(null); setErr(msg || null); };
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     if (!pw) return;
     let live = true;
     api(pw, { query: { op: "index" } }).then((d) => { if (live) { setIndex(d.athletes); setErr(null); } })
       .catch((e) => { if (e.status === 401) lock("That password didn't work."); else if (live) setErr(e.message); });
     return () => { live = false; };
-  }, [pw]);
+  }, [pw, reload]);
   const fold = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const words = fold(q).split(/\s+/).filter(Boolean);
   const logMatches = [...(index || [])].sort((a, b) => a.name.localeCompare(b.name)).filter((a) => words.every((w) => fold(a.name).includes(w)));
@@ -1490,7 +1505,7 @@ export default function TrainingSection({ ctx }) {
         : (
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div style={{ fontSize: 12, color: "#6B7280" }}>{index.length} athlete{index.length === 1 ? "" : "s"} with a program loaded</div>
+              <div style={{ fontSize: 12, color: "#6B7280" }}>{index.length} athlete{index.length === 1 ? "" : "s"} in the portal</div>
               <button onClick={() => lock()} style={{ border: "1px solid rgba(255,255,255,0.08)", background: "none", color: "#6B7280", fontSize: 11, borderRadius: 8, padding: "5px 10px", cursor: "pointer" }}>Lock</button>
             </div>
             <Updates pw={pw} onOpen={(id, s) => { setStart(s || null); setSel(id); window.scrollTo(0, 0); }} onLocked={() => lock("Your staff password changed. Enter it again.")} />
@@ -1516,7 +1531,8 @@ export default function TrainingSection({ ctx }) {
             {q.trim() && <div style={{ fontSize: 12, color: "#6B7280", marginBottom: 8 }}>{logMatches.length === 0 ? `No athlete matches "${q.trim()}".` : `${logMatches.length} of ${index.length} athletes`}</div>}
             {logMatches.map((a) => {
               const ms = a.months || [];
-              const range = ms.length ? (ms.length > 1 ? `${monShort(ms[0])} to ${monShort(ms[ms.length - 1])} ${ms[ms.length - 1].slice(0, 4)}` : `${monShort(ms[0])} ${ms[0].slice(0, 4)}`) : "No program";
+              const lift = ms.length ? (ms.length > 1 ? `${monShort(ms[0])} to ${monShort(ms[ms.length - 1])} ${ms[ms.length - 1].slice(0, 4)}` : `${monShort(ms[0])} ${ms[0].slice(0, 4)}`) : a.throwing ? "" : "No program";
+              const range = [lift, a.throwing ? (ms.length ? "Throwing" : "Throwing only") : ""].filter(Boolean).join(" · ");
               return (
                 <div key={a.id} role="button" tabIndex={0} onClick={() => { setSel(a.id); window.scrollTo(0, 0); }} onKeyDown={(e) => { if (e.key === "Enter") setSel(a.id); }} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 14, background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: 12, marginBottom: 8, cursor: "pointer" }}>
                   <div><div style={{ fontSize: 15, fontWeight: 700, color: "#fff" }}>{a.name}</div><div style={{ fontSize: 11, color: "#6B7280", marginTop: 2 }}>{range}</div></div>
@@ -1524,6 +1540,7 @@ export default function TrainingSection({ ctx }) {
                 </div>
               );
             })}
+            <ThrowingSheets pw={pw} onOpen={(id) => { setSel(id); window.scrollTo(0, 0); }} onChanged={() => setReload((n) => n + 1)} onLocked={() => lock("Your staff password changed. Enter it again.")} />
             </>}
           </div>
         );

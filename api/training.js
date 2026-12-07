@@ -75,8 +75,24 @@
  *   (intake docs may carry kind eval|remote, event "Oct 17 Eval", reviewedAt, archived)
  * POST {op:"boardPut", row}              (adds, or updates row.id)  -> {row}               coach
  * POST {op:"boardDelete", rowId}                                                          coach
+ *
+ * Throwing programs (Frank 12/6/26). The pitching coach writes each athlete's throwing
+ * program in a Google Sheet in one shared Drive folder; the portal mirrors it, read-only.
+ * Both the folder and the sheets are shared by link, so api/_throwing.js reads them with
+ * no Google login. A sheet belongs to the athlete whose name matches its title.
+ *   throw:folder             string {at, files: [{id, title, gone?}], error?}  the folder listing,
+ *                                   re-read when older than 30 minutes (new athletes appear by themselves)
+ *   throw:doc:<sheetId>      string {at, doc, failAt?, error?}  the parsed sheet, re-read when older
+ *                                   than 10 minutes; the last good copy is kept if a read fails
+ *   throwpin                 hash   athlete id -> sheet id, or "none" (coach override of the name match)
+ * GET  ?op=throwing[&id=<id>][&fresh=1]  -> {sheet, at, doc, stale?, error?} | {none: true}   coach, athlete (own)
+ * GET  ?op=throwingIndex                 -> {at, error?, sheets: [{sheetId, title, athlete}]}  coach
+ * POST {op:"throwAdd", sheetId}          makes a portal athlete for a sheet with none -> {id}  coach
+ * POST {op:"throwPin", id, sheetId}      sheetId | "none" | null (back to name match)          coach
+ * athlete / me also return throwing: {sheetId, title} | null; index rows carry throwing: true.
  */
 import crypto from "crypto";
+import { DOC_V, SHEET_ID, fetchFolder, fetchWorkbook, nameKey, readWorkbook, slug } from "./_throwing.js";
 
 const ID = /^[a-z0-9][a-z0-9-]{0,80}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -124,22 +140,91 @@ const json = (v) => { const s = JSON.stringify(v); if (s.length > MAX_JSON) thro
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
 async function index() {
-  const [ath] = await redis([["HGETALL", "athletes"]]);
-  const athletes = pairs(ath);
+  const [ath, pinArr, folderRaw] = await redis([["HGETALL", "athletes"], ["HGETALL", "throwpin"], ["GET", "throw:folder"]]);
+  const athletes = pairs(ath), pins = flat(pinArr);
   const ids = Object.keys(athletes);
   const months = ids.length ? await redis(ids.map((id) => ["SMEMBERS", `months:${id}`])) : [];
-  return { athletes: ids.map((id, i) => ({ id, ...athletes[id], months: (months[i] || []).sort() })) };
+  const folder = await throwFolder(parse(folderRaw));
+  return { athletes: ids.map((id, i) => ({ id, ...athletes[id], months: (months[i] || []).sort(), ...(athletes[id] && sheetFor(athletes[id].name, folder, pins[id]) ? { throwing: true } : {}) })) };
 }
 
 async function athlete(id) {
   if (!ID.test(id || "")) throw fail(400, "Bad athlete id");
-  const [a, months] = await redis([["HGET", "athletes", id], ["SMEMBERS", `months:${id}`]]);
+  const [a, months, pin, folderRaw] = await redis([["HGET", "athletes", id], ["SMEMBERS", `months:${id}`], ["HGET", "throwpin", id], ["GET", "throw:folder"]]);
   if (!a) throw fail(404, "No such athlete");
+  const throwing = sheetFor(parse(a).name, await throwFolder(parse(folderRaw)), pin);
   const ms = (months || []).sort();
   const res = ms.length ? await redis(ms.flatMap((m) => [["GET", `program:${id}:${m}`], ["HGETALL", `log:${id}:${m}`]])) : [];
   const programs = {}, logs = {};
   ms.forEach((m, i) => { programs[m] = parse(res[2 * i]); logs[m] = pairs(res[2 * i + 1]); });
-  return { athlete: { id, ...parse(a) }, programs, logs, ...(await messages(id)) };
+  return { athlete: { id, ...parse(a) }, programs, logs, throwing, ...(await messages(id)) };
+}
+
+// ─── Throwing programs (mirrored from the pitching coach's Google Sheets) ────
+const FOLDER_FRESH = 30 * 60e3, DOC_FRESH = 10 * 60e3, RETRY = 5 * 60e3;
+const flat = (arr) => { const o = {}; for (let i = 0; arr && i < arr.length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
+
+// The folder listing, re-read when stale. A sheet that drops out of a listing is kept
+// (marked gone) so a short or failed listing never unlinks anyone.
+async function throwFolder(cur, force) {
+  if (cur === undefined) cur = parse((await redis([["GET", "throw:folder"]]))[0]);
+  if (cur && !force && Date.now() - Date.parse(cur.at) < FOLDER_FRESH) return cur;
+  const now = Date.now();
+  let next;
+  try {
+    const files = await fetchFolder();
+    if (!files.length) throw new Error("The folder listing came back empty");
+    const seen = new Set(files.map((f) => f.id));
+    next = { at: new Date(now).toISOString(), files: [...files, ...((cur && cur.files) || []).filter((f) => !seen.has(f.id)).map((f) => ({ id: f.id, title: f.title, gone: true }))] };
+  } catch (e) {
+    next = { at: new Date(now - FOLDER_FRESH + RETRY).toISOString(), files: (cur && cur.files) || [], error: e.message || "Folder read failed" };
+  }
+  await redis([["SET", "throw:folder", JSON.stringify(next)]]);
+  return next;
+}
+
+// -> {sheetId, title} | null. The coach's pin wins; otherwise the sheet titled with the athlete's name.
+function sheetFor(name, folder, pin) {
+  if (pin === "none") return null;
+  const files = (folder && folder.files) || [];
+  if (pin && SHEET_ID.test(pin)) { const f = files.find((x) => x.id === pin); return { sheetId: pin, title: f ? f.title : name }; }
+  const k = nameKey(name);
+  if (!k) return null;
+  const f = files.find((x) => !x.gone && nameKey(x.title) === k) || files.find((x) => nameKey(x.title) === k);
+  return f ? { sheetId: f.id, title: f.title } : null;
+}
+
+async function throwing(id, fresh) {
+  if (!ID.test(id || "")) throw fail(400, "Bad athlete id");
+  const [a, pin, folderRaw] = await redis([["HGET", "athletes", id], ["HGET", "throwpin", id], ["GET", "throw:folder"]]);
+  if (!a) throw fail(404, "No such athlete");
+  const sheet = sheetFor(parse(a).name, await throwFolder(parse(folderRaw)), pin);
+  if (!sheet) return { none: true };
+  const k = `throw:doc:${sheet.sheetId}`;
+  const cached = parse((await redis([["GET", k]]))[0]);
+  const good = cached && cached.doc && cached.doc.v === DOC_V ? cached : null;
+  const age = (t) => (t ? Date.now() - Date.parse(t) : Infinity);
+  if (good && !fresh && (age(good.at) < DOC_FRESH || age(good.failAt) < RETRY)) return { sheet, at: good.at, doc: good.doc, ...(good.failAt ? { stale: true, error: good.error } : {}) };
+  try {
+    const rec = { at: new Date().toISOString(), doc: readWorkbook(await fetchWorkbook(sheet.sheetId)) };
+    await redis([["SET", k, JSON.stringify(rec)]]);
+    return { sheet, ...rec };
+  } catch (e) {
+    const error = e.message || "Couldn't read the sheet";
+    if (!good) throw fail(502, error);
+    await redis([["SET", k, JSON.stringify({ ...good, failAt: new Date().toISOString(), error })]]);
+    return { sheet, at: good.at, doc: good.doc, stale: true, error };
+  }
+}
+
+async function throwingIndex() {
+  const [ath, pinArr] = await redis([["HGETALL", "athletes"], ["HGETALL", "throwpin"]]);
+  const athletes = pairs(ath), pins = flat(pinArr);
+  const folder = await throwFolder(undefined, true);
+  const owner = {};
+  for (const [id, a] of Object.entries(athletes)) { const s = a && sheetFor(a.name, folder, pins[id]); if (s && !owner[s.sheetId]) owner[s.sheetId] = { id, name: a.name }; }
+  const sheets = (folder.files || []).map((f) => ({ sheetId: f.id, title: f.title, ...(f.gone ? { gone: true } : {}), athlete: owner[f.id] || null }));
+  return { at: folder.at, ...(folder.error ? { error: folder.error } : {}), sheets: sheets.sort((x, y) => x.title.localeCompare(y.title)) };
 }
 
 async function messages(id) {
@@ -351,6 +436,28 @@ async function write(body, who) {
     await redis([["HSET", "boardrows", rid, json(doc)]]);
     return { row: { id: rid, ...doc } };
   }
+  if (op === "throwAdd" || op === "throwPin") {
+    if (who.role !== "coach") throw fail(403, "Not allowed");
+    if (op === "throwPin") {
+      if (!ID.test(body.id || "")) throw fail(400, "Bad athlete id");
+      const v = body.sheetId == null || body.sheetId === "" ? null : String(body.sheetId);
+      if (v && v !== "none" && !SHEET_ID.test(v)) throw fail(400, "Bad sheet");
+      await redis([v ? ["HSET", "throwpin", body.id, v] : ["HDEL", "throwpin", body.id]]);
+      return { ok: true };
+    }
+    const folder = await throwFolder();
+    const file = (folder.files || []).find((f) => f.id === body.sheetId);
+    if (!file) throw fail(404, "That sheet isn't in the throwing folder");
+    const [ath] = await redis([["HGETALL", "athletes"]]);
+    const athletes = pairs(ath);
+    const have = Object.entries(athletes).find(([, a]) => a && nameKey(a.name) === nameKey(file.title));
+    if (have) return { id: have[0], created: false };
+    let nid = slug(file.title);
+    if (!ID.test(nid)) throw fail(400, "That sheet's title can't be used as a name");
+    for (let n = 2; athletes[nid]; n++) nid = `${slug(file.title)}-${n}`;
+    await redis([["HSET", "athletes", nid, json({ name: file.title })]]);
+    return { id: nid, created: true };
+  }
   const id = who.role === "athlete" ? who.id : body && body.id;  // a link only ever writes its own athlete
   if (!ID.test(id || "")) throw fail(400, "Bad athlete id");
   if (who.role === "athlete" && !["saveSessions", "postMessage", "messageSeen"].includes(op)) throw fail(403, "Not allowed");
@@ -449,6 +556,7 @@ export default async function handler(req, res) {
       const op = req.query.op;
       if (op === "me" && who.role === "athlete") return res.status(200).json(await athlete(who.id));
       if (op === "messages" && who.role === "athlete") return res.status(200).json(await messages(who.id));
+      if (op === "throwing" && who.role === "athlete") return res.status(200).json(await throwing(who.id, false));
       if (who.role !== "coach") throw fail(403, "Not allowed");
       if (op === "index") return res.status(200).json(await index());
       if (op === "activity") return res.status(200).json(await activity());
@@ -467,6 +575,8 @@ export default async function handler(req, res) {
         return res.status(200).json({ rows, status: await boardStatus(rows) });
       }
       if (op === "athlete") return res.status(200).json(await athlete(req.query.id));
+      if (op === "throwing") return res.status(200).json(await throwing(req.query.id, req.query.fresh === "1"));
+      if (op === "throwingIndex") return res.status(200).json(await throwingIndex());
       if (op === "messages") {
         if (!ID.test(req.query.id || "")) throw fail(400, "Bad athlete id");
         return res.status(200).json(await messages(req.query.id));
