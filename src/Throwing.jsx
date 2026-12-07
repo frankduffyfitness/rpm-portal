@@ -78,6 +78,13 @@ const CSS = `
 .th .big{display:flex;gap:26px;align-items:flex-end}
 .th .big div b{display:block;font-size:30px;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
 .th .big div span{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.th .spark{position:relative;margin:0 6px;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.th .sparkdot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px #15181d;pointer-events:none}
+.th .sparkrule{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.18);pointer-events:none}
+.th .sparkread{font-size:13px;color:var(--ink2);min-height:20px;font-variant-numeric:tabular-nums}
+.th .sparkread b{font-size:16px;font-weight:800;color:var(--acc)}
+.th .sparkread span{color:var(--mut2)}
+.th .sparkread i{font-style:normal;font-size:11px;color:var(--faint);margin-left:10px}
 .th table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 .th th{text-align:left;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:6px 8px 6px 0;white-space:nowrap}
 .th td{padding:7px 8px 7px 0;border-top:1px solid var(--rule);color:var(--ink2);vertical-align:top}
@@ -179,15 +186,30 @@ function Week({ doc }) {
   );
 }
 
+// Peak velocity trendline. Move the mouse over it (or drag a finger along it) to read
+// each session's number; the readout goes back to the latest session when you leave.
 function Spark({ pts }) {
+  const [at, setAt] = useState(null);
   if (pts.length < 2) return null;
-  const W = 300, H = 56, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
-  const xy = pts.map((v, i) => [4 + (i * (W - 8)) / (pts.length - 1), 6 + (1 - (v - lo) / span) * (H - 12)]);
+  const W = 300, H = 64, PAD = 8, vals = pts.map((p) => p.v), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const fx = (i) => i / (pts.length - 1), fy = (v) => PAD + (1 - (v - lo) / span) * (H - 2 * PAD);
+  const pick = (e) => { const r = e.currentTarget.getBoundingClientRect(); setAt(Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - r.left) / r.width) * (pts.length - 1))))); };
+  const i = at == null ? pts.length - 1 : at, p = pts[i], left = fx(i) * 100;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" role="img" aria-label={`Peak velocity over ${pts.length} sessions, ${lo} to ${hi} mph`} style={{ display: "block", marginTop: 12 }}>
-      <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke="#4FFFB0" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={xy[xy.length - 1][0]} cy={xy[xy.length - 1][1]} r="3" fill="#4FFFB0" />
-    </svg>
+    <div style={{ marginTop: 12 }}>
+      <div className="sparkread" aria-live="polite">
+        <b>{p.v}</b> mph<span> · {md(p.d)}{p.d.slice(0, 4) !== todayIso().slice(0, 4) ? `, ${p.d.slice(0, 4)}` : ""}{p.avg != null ? ` · avg ${p.avg}` : ""}</span>
+        {at == null && <i>Slide along the line to see each session</i>}
+      </div>
+      <div className="spark" style={{ height: H }} role="img" aria-label={`Peak velocity over ${pts.length} sessions, ${lo} to ${hi} mph`}
+        onPointerDown={pick} onPointerMove={pick} onPointerLeave={(e) => { if (e.pointerType === "mouse") setAt(null); }}>
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" style={{ display: "block" }}>
+          <polyline points={pts.map((q, k) => `${fx(k) * W},${fy(q.v)}`).join(" ")} fill="none" stroke="#4FFFB0" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+        {at != null && <div className="sparkrule" style={{ left: `${left}%` }} />}
+        <div className="sparkdot" style={{ left: `${left}%`, top: fy(p.v) }} />
+      </div>
+    </div>
   );
 }
 
@@ -211,7 +233,7 @@ function Metrics({ m }) {
               {numAt(latest, avgI) != null && <div><b>{numAt(latest, avgI)}</b><span>Avg</span></div>}
               <div><b>{Math.max(...peaks)}</b><span>Best</span></div>
             </div>
-            <Spark pts={[...peaks].reverse()} />
+            <Spark pts={m.rows.filter((r) => numAt(r, peakI) != null).map((r) => ({ d: r[0], v: numAt(r, peakI), avg: numAt(r, avgI) })).reverse()} />
           </>
         )}
         <div style={{ overflowX: "auto", marginTop: isVelo ? 10 : 0 }}>
