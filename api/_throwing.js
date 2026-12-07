@@ -354,4 +354,6 @@ export function readWorkbook(buf, { today = new Date() } = {}) {
 
 // Athlete name <-> sheet title. Same person when the letters match ("Dom D'Alto" = "Dom D_Alto").
 export const nameKey = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z]/g, "");
-export const slug = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ'’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+// Same rule as the lifting loader (training-log/seed_program.py), so a throwing-first athlete
+// who later gets a lifting program lands on the same record ("Dom D'Alto" -> dom-d-alto).
+export const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
