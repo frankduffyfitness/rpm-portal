@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncDate": "2026-12-08T04:12:18.178862+00:00",
+    "syncDate": "2026-12-08T21:16:35.474760+00:00",
     "source": "VALD DynaMo",
     "totalAthletes": 175
   },
@@ -8475,6 +8475,65 @@
       "group": "col",
       "dob": "2005-08-29",
       "tests": [
+        {
+          "date": "2026-12-07",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                356.3,
+                null
+              ],
+              "peakLbs": [
+                80.1,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                1119,
+                null
+              ],
+              "ttp": [
+                7.54,
+                null
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                430.8,
+                null
+              ],
+              "peakLbs": [
+                96.8,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                1569,
+                null
+              ],
+              "ttp": [
+                6.23,
+                null
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        },
         {
           "date": "2026-10-21",
           "type": "Shoulder Strength Baseline",
