@@ -1,4 +1,4 @@
-# sync-trigger: 2026-12-09 07:13 watchdog (no scheduled run in 9h)
+# sync-trigger: 2026-12-09 14:23 watchdog (no scheduled run in 7h)
 #!/usr/bin/env python3
 # Suppress blake2 hash warnings on macOS Python 3.14
 import warnings
