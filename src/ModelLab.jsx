@@ -29,17 +29,20 @@ const weekday = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US",
 const top5 = (v) => mean([...v].sort((a, b) => b - a).slice(0, 5));
 const list = (names) => (names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
 
-// One row per tester: latest session's bat speed, the strength inputs windowed to it, and every session for the gates.
+// One row per tester: bat speed from the latest facility-bat session (the latest session of any kind for a tester
+// with none), the strength inputs windowed to it, and every session for the gates. A session is one bat on one day.
 const ROWS = SWING_DATA.testers.map((t) => {
-  const dates = [...new Set(t.swings.map((s) => s.date))].sort();
-  const sessions = dates.map((date) => ({ date, bs: top5(t.swings.filter((s) => s.date === date).map((s) => s.bs)), bat: (t.ownBat && t.ownBat[date]) || null }));
-  const last = sessions[sessions.length - 1];
+  const keyOf = (s) => s.sid || s.date;
+  const keys = [...new Set(t.swings.map(keyOf))].sort();
+  const sessions = keys.map((key) => { const sw = t.swings.filter((s) => keyOf(s) === key); return { key, date: sw[0].date, bs: top5(sw.map((s) => s.bs)), bat: (t.ownBat && t.ownBat[key]) || null }; });
+  const onFac = sessions.filter((s) => !s.bat);
+  const last = onFac.length ? onFac[onFac.length - 1] : sessions[sessions.length - 1];
   const i = t.inputs || {};
   const [gl, gr] = i.grip || [null, null];
   const grip = gl == null && gr == null ? null : Math.max(gl ?? -Infinity, gr ?? -Infinity);
   return {
     name: t.name, group: t.group, date: last.date, bs: last.bs, other: !!last.bat, bat: last.bat ? last.bat.label : null,
-    sessions, fac: sessions.filter((s) => !s.bat),
+    sessions, fac: onFac,
     ci: i.ci ?? null, rsi: i.rsi ?? null, bw: i.bw ?? null, grip, gripKg: grip != null && i.bw ? grip / i.bw : null,
     gripHand: grip == null ? null : gl != null && (gr == null || gl >= gr) ? "L" : "R", oneHand: grip != null && (gl == null || gr == null),
     ciDate: i.ciDate, rsiDate: i.rsiDate, gripDate: i.gripDate,
@@ -298,7 +301,7 @@ const PHONE_COLS = [["ci", "Impulse"], ["rsi", "modRSI"], ["grip", "Grip"], ["n"
 function Board({ sel, onSel }) {
   const [sort, setSort] = useState("bs");
   const [extra, setExtra] = useState("ci"); // on a phone: the one column shown beside bat speed
-  const val = (r, k) => (k === "n" ? r.sessions.length : r[k]);
+  const val = (r, k) => (k === "n" ? (r.other ? r.sessions.length : r.fac.length) : r[k]); // a facility-bat row counts facility-bat sessions, as the gates do
   const by = (rows) => [...rows].sort((a, b) => (val(b, sort) ?? -Infinity) - (val(a, sort) ?? -Infinity) || b.bs - a.bs);
   const th = { fontSize: 10, fontWeight: 600, color: T.dim, textTransform: "uppercase", letterSpacing: 0.6, padding: "0 6px 8px", textAlign: "right", whiteSpace: "nowrap", borderBottom: "1px solid rgba(255,255,255,0.1)" };
   const td = { padding: "9px 6px", textAlign: "right", fontSize: 12.5, color: T.text, fontVariantNumeric: "tabular-nums", borderBottom: "1px solid " + T.line, whiteSpace: "nowrap" };

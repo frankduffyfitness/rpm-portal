@@ -52,20 +52,24 @@ function summarize(t) {
   out.sdBs = sd(t.swings.map((s) => s.bs));
   return out;
 }
-// One entry per test day. A tester's default view, and his row in every group
-// comparison, is his latest session; the page can switch him to an earlier one.
+// One entry per session: one bat on one day (a second bat the same day carries its own "sid" in the data).
+// A tester's default view, and their row in every group comparison, is their latest session on the facility bat,
+// or their latest session if they have none on it; the page can switch to any other session.
 // Everyone swings the facility Baum unless the data says otherwise. A hitter on his own bat (Jace Congemi, 11/19/26:
 // a drop 5, not wood, so outside the wood-only fit) is shown beside the facility-bat group but is not ranked in it,
 // and never counts in anyone else's group.
 const FACILITY_BAT = { label: "Baum 33/30", own: false };
 function withSessions(t) {
-  const dates = [...new Set(t.swings.map((s) => s.date))].sort();
-  const sessions = dates.map((date) => { const swings = t.swings.filter((s) => s.date === date); return { date, swings, sum: summarize({ swings }), bat: (t.ownBat && t.ownBat[date]) || FACILITY_BAT }; });
-  return { ...t, sessions, ...sessions[sessions.length - 1] };
+  const keyOf = (s) => s.sid || s.date;
+  const keys = [...new Set(t.swings.map(keyOf))].sort();
+  const sessions = keys.map((key) => { const swings = t.swings.filter((s) => keyOf(s) === key); return { key, date: swings[0].date, swings, sum: summarize({ swings }), bat: (t.ownBat && t.ownBat[key]) || FACILITY_BAT }; });
+  const fac = sessions.filter((s) => !s.bat.own);
+  return { ...t, sessions, ...(fac.length ? fac[fac.length - 1] : sessions[sessions.length - 1]) };
 }
 const TESTERS = SWING_DATA.testers.map(withSessions);
 const FACILITY = TESTERS.filter((x) => !x.bat.own);
-const poolWith = (t) => (t.bat.own ? FACILITY : FACILITY.map((x) => (x.name === t.name ? t : x))); // the group, with this hitter as currently shown
+// The group, with this hitter as currently shown. On another bat they stand beside the group, so their own facility session steps out.
+const poolWith = (t) => (t.bat.own ? FACILITY.filter((x) => x.name !== t.name) : FACILITY.map((x) => (x.name === t.name ? t : x)));
 
 
 // ─── Analysis graphics: shared scene plumbing ────────────────────────────────
@@ -702,12 +706,14 @@ export function SwingLabPage({ logo }) {
 }
 
 function BlastTab({ name, setName }) {
-  const [day, setDay] = useState(null); // null = latest session
+  const [day, setDay] = useState(null); // a session key; null = the session the board uses
   const base = TESTERS.find((x) => x.name === name) || TESTERS[0];
-  const session = base.sessions.find((s) => s.date === day) || base.sessions[base.sessions.length - 1];
+  const session = base.sessions.find((s) => s.key === day) || base.sessions.find((s) => s.key === base.key);
   const t = useMemo(() => ({ ...base, ...session }), [base, session]);
-  const prev = base.sessions[base.sessions.indexOf(session) - 1];
+  const sameBat = base.sessions.filter((s) => s.bat.label === session.bat.label && !s.bat.own === !session.bat.own);
+  const prev = sameBat[sameBat.indexOf(session) - 1]; // never compared across bats
   const delta = prev ? t.sum.bs - prev.sum.bs : null;
+  const sameDay = base.sessions.some((s) => base.sessions.some((x) => x !== s && x.date === s.date));
   const pick = (n) => { setName(n); setDay(null); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const gc = GROUP_COLOR[t.group];
   const d = new Date(t.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -731,7 +737,7 @@ function BlastTab({ name, setName }) {
           <div style={{ fontSize: 9, fontWeight: 700, color: gc, background: gc + "15", padding: "3px 10px", borderRadius: 10, whiteSpace: "nowrap" }}>{GROUP_LABEL[t.group].toUpperCase()}</div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-          {[["Bat speed", fmt(t.sum.bs, 1), "mph, top 5"], ["Counted swings", String(t.swings.length), "max effort"], ["Consistency", "±" + fmt(t.sum.sdBs, 1), "mph swing to swing"]].map(([l, v, s]) => (
+          {[["Bat speed", fmt(t.sum.bs, 1), t.swings.length >= 5 ? "mph, top 5" : `mph, mean of ${t.swings.length}`], ["Counted swings", String(t.swings.length), "max effort"], ["Consistency", "±" + fmt(t.sum.sdBs, 1), "mph swing to swing"]].map(([l, v, s]) => (
             <div key={l} style={{ flex: 1, background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: "10px 12px" }}>
               <div style={{ fontSize: 10, color: T.dim, textTransform: "uppercase", letterSpacing: 0.6 }}>{l}</div>
               <div style={{ fontSize: 20, fontWeight: 700, color: T.white }}>{v}</div>
@@ -743,8 +749,8 @@ function BlastTab({ name, setName }) {
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
             <span style={{ fontSize: 10, color: T.dim, textTransform: "uppercase", letterSpacing: 0.6, marginRight: 2 }}>Session</span>
             {base.sessions.map((s, i) => { const on = s === session; return (
-              <button key={s.date} onClick={() => setDay(s.date)} style={{ fontSize: 11, fontWeight: 600, padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontFamily: FONT,
-                border: "1px solid " + (on ? "rgba(79,255,176,0.35)" : "rgba(255,255,255,0.1)"), background: on ? "rgba(79,255,176,0.1)" : "transparent", color: on ? T.green : T.muted }}>{i + 1}: {shortDate(s.date)}</button>
+              <button key={s.key} onClick={() => setDay(s.key)} style={{ fontSize: 11, fontWeight: 600, padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontFamily: FONT,
+                border: "1px solid " + (on ? "rgba(79,255,176,0.35)" : "rgba(255,255,255,0.1)"), background: on ? "rgba(79,255,176,0.1)" : "transparent", color: on ? T.green : T.muted }}>{i + 1}: {shortDate(s.date)}{sameDay ? (s.bat.own ? ", own bat" : ", facility bat") : ""}</button>
             ); })}
             {delta != null && <span style={{ fontSize: 11, color: T.muted, marginLeft: 4 }}>{delta >= 0 ? "+" : ""}{delta.toFixed(1)} mph vs {shortDate(prev.date)}</span>}
           </div>
