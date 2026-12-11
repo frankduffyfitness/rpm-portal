@@ -253,7 +253,14 @@ export function BullpenBoard({ pw, onLocked }) {
     catch (e) { if (e.status === 401) onLocked(); else { await load(); setErr(e.message); } }
     finally { setBusy(false); }
   };
-  const days = W ? W.days.filter((d) => d.windows.length || d.planned.length) : [];
+  // A day that has passed keeps only who threw (has an hour) or was added by hand.
+  // Planner names that never got an hour drop off the list but stay pickable per hour.
+  const settle = (d) => {
+    if (!(d.date < W.today)) return d;
+    const keep = d.planned.filter((p) => p.win || p.added);
+    return { ...d, planned: keep, noShow: d.planned.filter((p) => !keep.includes(p)) };
+  };
+  const days = W ? W.days.map(settle).filter((d) => d.windows.length || d.planned.length) : [];
   const cur = days.find((d) => d.date === day) || days.find((d) => d.date >= (W ? W.today : day)) || days[0];
   const weekLabel = `Week of ${dayOf(monday).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
   const everyone = W ? Object.values(Object.fromEntries(W.days.flatMap((d) => d.planned).map((p) => [p.pid, p]))).sort((a, b) => a.name.localeCompare(b.name)) : [];
@@ -384,6 +391,7 @@ function DayHours({ d, busy, call }) {
 function BoardDay({ d, links, roster, busy, call }) {
   const booked = d.windows.reduce((n, w) => n + w.booked.length, 0);
   const waiting = d.planned.filter((p) => !p.win);
+  const pick = waiting.concat(d.noShow || []);
   const skipped = d.skipped || [];
   const over = d.planned.length - d.cap;
   return (
@@ -411,13 +419,13 @@ function BoardDay({ d, links, roster, busy, call }) {
                 <button aria-label={`Remove ${b.name}`} disabled={busy} onClick={() => call({ op: "bpCancel", date: d.date, pid: b.pid })}>{"×"}</button>
               </span>
             ))}
-            {!w.closed && w.booked.length < w.cap && waiting.length > 0 && (
+            {!w.closed && w.booked.length < w.cap && pick.length > 0 && (
               <select value="" disabled={busy} aria-label={`Add a pitcher to ${span(w.win, w.end)}`} onChange={(e) => e.target.value && call({ op: "bpBook", date: d.date, pid: e.target.value, win: w.win })}>
                 <option value="">+ add ({w.cap - w.booked.length} open)</option>
-                {waiting.map((p) => <option key={p.pid} value={p.pid}>{p.name}</option>)}
+                {pick.map((p) => <option key={p.pid} value={p.pid}>{p.name}</option>)}
               </select>
             )}
-            {!w.closed && w.booked.length < w.cap && waiting.length === 0 && <span style={{ fontSize: 12, color: "var(--faint)" }}>{w.cap - w.booked.length} open</span>}
+            {!w.closed && w.booked.length < w.cap && pick.length === 0 && <span style={{ fontSize: 12, color: "var(--faint)" }}>{w.cap - w.booked.length} open</span>}
             {w.closed && w.booked.length === 0 && <span style={{ fontSize: 12, color: "var(--faint)" }}>Closed</span>}
           </div>
           {w.outside ? <span style={{ fontSize: 11, color: "var(--faint)", paddingTop: 4 }}>outside hours</span>
