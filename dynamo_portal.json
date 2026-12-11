@@ -1,8 +1,8 @@
 {
   "meta": {
-    "syncDate": "2026-12-10T09:22:23.268923+00:00",
+    "syncDate": "2026-12-11T07:32:15.699329+00:00",
     "source": "VALD DynaMo",
-    "totalAthletes": 176
+    "totalAthletes": 178
   },
   "athletes": {
     "Joey Muzio": {
@@ -8755,6 +8755,42 @@
       "dob": "2005-07-23",
       "tests": [
         {
+          "date": "2026-12-10",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                552.3,
+                544.2
+              ],
+              "peakLbs": [
+                124.2,
+                122.3
+              ],
+              "asymPct": 1.5,
+              "asymNote": "Symmetric",
+              "rfd": [
+                1876,
+                2429
+              ],
+              "ttp": [
+                1.18,
+                1.48
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        },
+        {
           "date": "2026-08-03",
           "type": "Shoulder Strength Baseline",
           "label": "Assessment",
@@ -16803,6 +16839,65 @@
       "group": "col",
       "dob": "2007-07-06",
       "tests": [
+        {
+          "date": "2026-12-10",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "External Rotation",
+              "position": "Supine, 90/90",
+              "discomfort": false,
+              "peakN": [
+                null,
+                165.3
+              ],
+              "peakLbs": [
+                null,
+                37.2
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                975
+              ],
+              "ttp": [
+                null,
+                2.34
+              ]
+            },
+            {
+              "name": "Internal Rotation",
+              "position": "Supine, 90/90",
+              "discomfort": false,
+              "peakN": [
+                null,
+                142.7
+              ],
+              "peakLbs": [
+                null,
+                32.1
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                459
+              ],
+              "ttp": [
+                null,
+                2.81
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": 1.16
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        },
         {
           "date": "2026-11-28",
           "type": "Shoulder Strength Baseline",
@@ -27451,6 +27546,161 @@
               "ttp": [
                 1.76,
                 null
+              ]
+            },
+            {
+              "name": "External Rotation",
+              "position": "Supine, 90/90",
+              "discomfort": false,
+              "peakN": [
+                217.6,
+                null
+              ],
+              "peakLbs": [
+                48.9,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                1022,
+                null
+              ],
+              "ttp": [
+                5.04,
+                null
+              ]
+            },
+            {
+              "name": "Internal Rotation",
+              "position": "Supine, 90/90",
+              "discomfort": false,
+              "peakN": [
+                178.8,
+                null
+              ],
+              "peakLbs": [
+                40.2,
+                null
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                1212,
+                null
+              ],
+              "ttp": [
+                4.75,
+                null
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        }
+      ]
+    },
+    "Chris Mazza": {
+      "name": "Chris Mazza",
+      "group": "stf",
+      "dob": "2002-09-16",
+      "tests": [
+        {
+          "date": "2026-12-10",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                556.6,
+                609.5
+              ],
+              "peakLbs": [
+                125.1,
+                137.0
+              ],
+              "asymPct": 8.7,
+              "asymNote": "Symmetric",
+              "rfd": [
+                2552,
+                2456
+              ],
+              "ttp": [
+                5.83,
+                2.27
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        }
+      ]
+    },
+    "Rafael Rubio": {
+      "name": "Rafael Rubio",
+      "group": "hs",
+      "dob": "2009-03-10",
+      "tests": [
+        {
+          "date": "2026-12-10",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                454,
+                509.6
+              ],
+              "peakLbs": [
+                102.1,
+                114.6
+              ],
+              "asymPct": 10.9,
+              "asymNote": "right side stronger",
+              "rfd": [
+                2943,
+                3180
+              ],
+              "ttp": [
+                2.96,
+                4.51
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                457.8,
+                541.5
+              ],
+              "peakLbs": [
+                102.9,
+                121.7
+              ],
+              "asymPct": 15.5,
+              "asymNote": "right side stronger",
+              "rfd": [
+                2762,
+                3049
+              ],
+              "ttp": [
+                1.03,
+                1.13
               ]
             }
           ],
