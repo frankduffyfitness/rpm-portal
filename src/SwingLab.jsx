@@ -66,7 +66,7 @@ const sessionTag = (s, all) => {
   const shared = all.some((x) => x !== s && x.date === s.date);
   if (!s.bat.own) return shared ? (all.some((x) => x.date === s.date && x.bat.fac) ? ", facility bat, tee" : ", facility bat") : "";
   if (!shared && !s.bat.mode) return "";
-  return ", " + [s.bat.fac ? "facility bat" : "own bat", MODE_LABEL[s.bat.mode] || (all.some((x) => x !== s && x.date === s.date && x.bat.mode) ? "tee" : null)].filter(Boolean).join(", ");
+  return ", " + [s.bat.fac ? "facility bat" : s.bat.tag || "own bat", MODE_LABEL[s.bat.mode] || (all.some((x) => x !== s && x.date === s.date && x.bat.mode) ? "tee" : null)].filter(Boolean).join(", ");
 };
 function withSessions(t) {
   const keyOf = (s) => s.sid || s.date;
