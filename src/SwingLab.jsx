@@ -18,6 +18,7 @@ import { swingModel, TAU_END, BAT_LEN, SWEET, UP, rad, vadd, vsub, vmul, vdot, v
 import { T, FONT, mean, sd, shortDate, fmt, ord, clamp, SCENE_BG, eyebrow, Card, MetricCard, useMeasure, pillStyle, Segmented, AnalysisCard, GROUP_COLOR, GROUP_LABEL } from "./labKit.jsx";
 import { RapsodoTab, RAPSODO_DEFAULT, hasRapsodoHitter } from "./RapsodoLab.jsx";
 import { ModelTab } from "./ModelLab.jsx";
+import { LocationTab, LOCATION_DEFAULT, hasLocationHitter } from "./LocationLab.jsx";
 
 // dir: +1 higher is better, -1 lower is better, 0 = shape (no better/worse here; that's a hitting coach's read).
 // `mlb` = the big-league reference line under each card (Frank, 11/17/26). Sources:
@@ -785,13 +786,16 @@ function BlastTab({ name, setName }) {
 // both on the same swings; then the page can join them. /swinglab#rapsodo opens the second tab.
 // Third tab (Frank, 12/6/26): the bat speed model's data so far and its two gates, descriptive
 // only until they pass. /swinglab#model opens it.
-const TABS = [["blast", "Blast Motion"], ["rapsodo", "Rapsodo"], ["model", "Model Data"]];
+// Fourth tab (Frank, 12/11/26): contact location from behind-the-plate video, with front toss laid over
+// machine swings. /swinglab#location opens it.
+const TABS = [["blast", "Blast Motion"], ["rapsodo", "Rapsodo"], ["location", "Location"], ["model", "Model Data"]];
 const tabFromHash = () => { try { const h = window.location.hash.slice(1); return TABS.some(([v]) => v === h) ? h : "blast"; } catch (e) { return "blast"; } };
 
 function SwingLab({ logo }) {
   const [tab, setTab] = useState(tabFromHash);
   const [blastName, setBlastName] = useState("Luke Desjardins");
   const [rapName, setRapName] = useState(RAPSODO_DEFAULT);
+  const [locName, setLocName] = useState(LOCATION_DEFAULT);
   const show = (next) => {
     setTab(next);
     try { window.history.replaceState(null, "", window.location.pathname + (next === "blast" ? "" : "#" + next)); } catch (e) {}
@@ -801,19 +805,21 @@ function SwingLab({ logo }) {
     // Moving between the two devices keeps the same hitter open when the other one has him too.
     if (next === "rapsodo" && tab === "blast" && hasRapsodoHitter(blastName)) setRapName(blastName);
     if (next === "blast" && tab === "rapsodo" && TESTERS.some((x) => x.name === rapName)) setBlastName(rapName);
+    if (next === "location" && tab === "blast" && hasLocationHitter(blastName)) setLocName(blastName);
+    if (next === "blast" && tab === "location" && TESTERS.some((x) => x.name === locName)) setBlastName(locName);
     show(next);
   };
   const openSwings = (name) => { setBlastName(name); show("blast"); window.scrollTo({ top: 0 }); };
   return (
     <Shell logo={logo}>
-      <div role="tablist" aria-label="Swing Lab section" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
+      <div role="tablist" aria-label="Swing Lab section" style={{ display: "grid", gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))`, border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
         {TABS.map(([v, text], i) => (
           <button key={v} type="button" role="tab" id={"tab-" + v} aria-selected={tab === v} onClick={() => go(v)}
-            style={{ ...pillStyle(tab === v), fontSize: 13, fontWeight: 700, minHeight: 44, padding: "9px 6px", borderLeft: i ? "1px solid rgba(255,255,255,0.08)" : "none" }}>{text}</button>
+            style={{ ...pillStyle(tab === v), fontSize: 12.5, fontWeight: 700, minHeight: 44, padding: "9px 3px", borderLeft: i ? "1px solid rgba(255,255,255,0.08)" : "none" }}>{text}</button>
         ))}
       </div>
       <div role="tabpanel" aria-labelledby={"tab-" + tab}>
-        {tab === "blast" ? <BlastTab name={blastName} setName={setBlastName} /> : tab === "rapsodo" ? <RapsodoTab name={rapName} setName={setRapName} /> : <ModelTab onOpen={openSwings} />}
+        {tab === "blast" ? <BlastTab name={blastName} setName={setBlastName} /> : tab === "rapsodo" ? <RapsodoTab name={rapName} setName={setRapName} /> : tab === "location" ? <LocationTab name={locName} setName={setLocName} /> : <ModelTab onOpen={openSwings} />}
       </div>
     </Shell>
   );

@@ -1,6 +1,6 @@
 // ─── Swing Lab kit ───────────────────────────────────────────────────────────
 // Tokens and small shared pieces for the Swing Lab tabs (SwingLab.jsx = Blast Motion,
-// RapsodoLab.jsx = Rapsodo, ModelLab.jsx = Model Data). Split out 11/18/26 so both tabs keep one look.
+// RapsodoLab.jsx = Rapsodo, LocationLab.jsx = Location, ModelLab.jsx = Model Data). Split out 11/18/26 so both tabs keep one look.
 import { useEffect, useState } from "react";
 
 export const T = { bg: "#0A0C10", card: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", line: "rgba(255,255,255,0.06)",
