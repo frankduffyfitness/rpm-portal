@@ -409,6 +409,7 @@ def parse_report(path, athlete_name):
 # Corrections to a session PDF, in manual_pitches.json at the TrackMan Files
 # root, keyed by folder name then the PDF's header date:
 #   "drop": pitch rows that are misreads (by pitch no., velo as a guard)
+#   "retype": {"Other": "Fastball"} when TrackMan mislabeled a whole type
 #   "add":  pitches TrackMan tracked but the PDF left out (iPad dropped the
 #           unit mid-pen), recovered from a screenshot
 # stuff_plus_model/extract_arsenal.py rebuilds edited sessions through
@@ -453,6 +454,20 @@ def apply_manual_edits(session, edits):
     """Drop misread rows, then fold in screenshot pitches. Only the summary
     fields an edited pitch actually carried are recomputed; everything else
     (e.g. vertMovMaxAbs, which has no per-pitch column) keeps the PDF value."""
+    # "retype": TrackMan tagged the pitches with the wrong type (e.g. a whole
+    # pen of fastballs left as "Other"). Whole-type rename, only when the
+    # session has no rows of the target type already.
+    for old, new in (edits.get("retype") or {}).items():
+        t = next((t for t in session["types"] if t["name"] == old), None)
+        if t is None or any(x["name"] == new for x in session["types"]):
+            print(f"  WARN manual retype {old}->{new} not applied in "
+                  f"{session['date']}", file=sys.stderr)
+            continue
+        t["name"] = new
+        for q in session["pitches"]:
+            if q.get("type") == old:
+                q["type"] = new
+        print(f"  manual retype: {session['date']} {old} -> {new} ({t['count']})", file=sys.stderr)
     for d in edits.get("drop", []):
         hit = [p for p in session["pitches"]
                if p["no"] == d["no"] and p["velo"] == d["velo"]]
