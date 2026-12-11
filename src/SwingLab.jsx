@@ -57,8 +57,17 @@ function summarize(t) {
 // or their latest session if they have none on it; the page can switch to any other session.
 // Everyone swings the facility Baum unless the data says otherwise. A hitter on his own bat (Jace Congemi, 11/19/26:
 // a drop 5, not wood, so outside the wood-only fit) is shown beside the facility-bat group but is not ranked in it,
-// and never counts in anyone else's group.
+// and never counts in anyone else's group. The same goes for a front toss or machine session on any bat, the
+// facility one included: the group is tee swings on the facility bat only. Those sessions carry "mode" in the data.
 const FACILITY_BAT = { label: "Baum 33/30", own: false };
+const MODE_LABEL = { toss: "front toss", machine: "machine" };
+// What sets a session apart on its button: the bat when two share a day, and the mode whenever it is not a tee session.
+const sessionTag = (s, all) => {
+  const shared = all.some((x) => x !== s && x.date === s.date);
+  if (!s.bat.own) return shared ? (all.some((x) => x.date === s.date && x.bat.fac) ? ", facility bat, tee" : ", facility bat") : "";
+  if (!shared && !s.bat.mode) return "";
+  return ", " + [s.bat.fac ? "facility bat" : "own bat", MODE_LABEL[s.bat.mode] || (all.some((x) => x !== s && x.date === s.date && x.bat.mode) ? "tee" : null)].filter(Boolean).join(", ");
+};
 function withSessions(t) {
   const keyOf = (s) => s.sid || s.date;
   const keys = [...new Set(t.swings.map(keyOf))].sort();
@@ -710,10 +719,9 @@ function BlastTab({ name, setName }) {
   const base = TESTERS.find((x) => x.name === name) || TESTERS[0];
   const session = base.sessions.find((s) => s.key === day) || base.sessions.find((s) => s.key === base.key);
   const t = useMemo(() => ({ ...base, ...session }), [base, session]);
-  const sameBat = base.sessions.filter((s) => s.bat.label === session.bat.label && !s.bat.own === !session.bat.own);
-  const prev = sameBat[sameBat.indexOf(session) - 1]; // never compared across bats
+  const sameBat = base.sessions.filter((s) => s.bat.label === session.bat.label && !s.bat.own === !session.bat.own && (s.bat.mode || "tee") === (session.bat.mode || "tee"));
+  const prev = sameBat[sameBat.indexOf(session) - 1]; // never compared across bats or modes
   const delta = prev ? t.sum.bs - prev.sum.bs : null;
-  const sameDay = base.sessions.some((s) => base.sessions.some((x) => x !== s && x.date === s.date));
   const pick = (n) => { setName(n); setDay(null); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const gc = GROUP_COLOR[t.group];
   const d = new Date(t.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -750,7 +758,7 @@ function BlastTab({ name, setName }) {
             <span style={{ fontSize: 10, color: T.dim, textTransform: "uppercase", letterSpacing: 0.6, marginRight: 2 }}>Session</span>
             {base.sessions.map((s, i) => { const on = s === session; return (
               <button key={s.key} onClick={() => setDay(s.key)} style={{ fontSize: 11, fontWeight: 600, padding: "6px 12px", borderRadius: 8, cursor: "pointer", fontFamily: FONT,
-                border: "1px solid " + (on ? "rgba(79,255,176,0.35)" : "rgba(255,255,255,0.1)"), background: on ? "rgba(79,255,176,0.1)" : "transparent", color: on ? T.green : T.muted }}>{i + 1}: {shortDate(s.date)}{sameDay ? (s.bat.own ? ", own bat" : ", facility bat") : ""}</button>
+                border: "1px solid " + (on ? "rgba(79,255,176,0.35)" : "rgba(255,255,255,0.1)"), background: on ? "rgba(79,255,176,0.1)" : "transparent", color: on ? T.green : T.muted }}>{i + 1}: {shortDate(s.date)}{sessionTag(s, base.sessions)}</button>
             ); })}
             {delta != null && <span style={{ fontSize: 11, color: T.muted, marginLeft: 4 }}>{delta >= 0 ? "+" : ""}{delta.toFixed(1)} mph vs {shortDate(prev.date)}</span>}
           </div>
@@ -760,13 +768,13 @@ function BlastTab({ name, setName }) {
       <TimeToDecide t={t} />
       <SwingPath t={t} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", columnGap: 12, alignItems: "start" }}>
-        {METRICS.map((m) => <MetricCard key={m.k} m={m} t={t} pool={poolWith(t)} rankNote={t.bat.own ? "OTHER BAT, NOT RANKED" : null} missing="Not captured: this session was before the six-tile Blast layout." />)}
+        {METRICS.map((m) => <MetricCard key={m.k} m={m} t={t} pool={poolWith(t)} rankNote={t.bat.own ? (t.bat.mode ? MODE_LABEL[t.bat.mode].toUpperCase() + ", NOT RANKED" : "OTHER BAT, NOT RANKED") : null} missing="Not captured: this session was before the six-tile Blast layout." />)}
       </div>
       <Routes t={t} onPick={pick} />
 
       <div style={{ fontSize: 10, color: T.faint, lineHeight: 1.6, marginTop: 8 }}>
         Blast Motion, facility Baum 33/30, off a tee, cue "swing as hard as you can and hit it hard up the middle." Counted swings only; the first max swing is a settle swing.
-        Rankings are among the {FACILITY.length} people tested on the facility bat so far, including pitchers-only and staff. A hitter swinging any other bat is shown with that bat beside the group and is not ranked in it. Time to decide uses a generic pitch (6 ft extension, ~9% speed loss to the plate)
+        Rankings are among the {FACILITY.length} people tested on the facility bat so far, including pitchers-only and staff. A hitter swinging any other bat is shown with that bat beside the group and is not ranked in it. Front toss and machine sessions are shown the same way: beside the tee group, not ranked in it. Time to decide uses a generic pitch (6 ft extension, ~9% speed loss to the plate)
         and time to contact measured from the start of the downswing, so real decision time is a little shorter. None of these numbers have passed the reliability check yet. MLB lines are 2026 season averages from games against live pitching (Statcast, 209 qualified hitters) or Blast's published averages. Yours are off a tee, so read them as a reference, not a target.
       </div>
     </>
