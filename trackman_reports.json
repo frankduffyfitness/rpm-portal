@@ -1,5 +1,5 @@
 {
- "lastSyncedAt": "2026-12-11T03:05:01Z",
+ "lastSyncedAt": "2026-12-11T03:21:40Z",
  "athletes": {
   "Aaron Yorker": {
    "name": "Aaron Yorker",
@@ -186196,7 +186196,7 @@
      "total": 5,
      "types": [
       {
-       "name": "Other",
+       "name": "Fastball",
        "count": 5,
        "veloMin": 77.7,
        "veloMax": 80.4,
@@ -186226,7 +186226,7 @@
        "relH": 4.83,
        "relSide": 1.92,
        "eff": 94,
-       "type": "Other"
+       "type": "Fastball"
       },
       {
        "no": 2,
@@ -186239,7 +186239,7 @@
        "relH": 5.0,
        "relSide": 1.67,
        "eff": 96,
-       "type": "Other"
+       "type": "Fastball"
       },
       {
        "no": 3,
@@ -186252,7 +186252,7 @@
        "relH": 4.92,
        "relSide": 2.08,
        "eff": 100,
-       "type": "Other"
+       "type": "Fastball"
       },
       {
        "no": 4,
@@ -186265,7 +186265,7 @@
        "relH": 4.92,
        "relSide": 1.67,
        "eff": 90,
-       "type": "Other"
+       "type": "Fastball"
       },
       {
        "no": 5,
@@ -186278,7 +186278,7 @@
        "relH": 4.75,
        "relSide": 2.17,
        "eff": null,
-       "type": "Other"
+       "type": "Fastball"
       }
      ],
      "locations": [
