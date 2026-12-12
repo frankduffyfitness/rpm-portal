@@ -60,12 +60,15 @@ const BAT_INK = "#EDEFF2";
 // The bat as tracked from the video (tools/bat_track.py): knob and barrel end per frame, in the same inches as the body.
 // Half widths are a real bat's, placed by share of the drawn length, so a bat pointing toward or away from the camera draws short and thick.
 const BAT_TAPER = [[0, 0.6], [0.39, 0.62], [0.73, 1.3], [1, 1.3]];
-function TrackedBat({ q, filled, trail, sx, sy }) {
+// A smooth curve through four neighbouring frames (Catmull-Rom), t from 0 to 1 between the middle two: the replay glides on an arc
+// between frames, where a straight line would kink at every frame at slow speeds.
+const glide = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+function TrackedBat({ q, filled, trail, fade, sx, sy }) {
   const [kx, kz, tx, tz] = q, len = Math.hypot(tx - kx, tz - kz) || 1, nx = -(tz - kz) / len, nz = (tx - kx) / len;
   const pt = ([f, w], sgn) => `${sx(kx + (tx - kx) * f + sgn * w * nx)} ${sy(kz + (tz - kz) * f + sgn * w * nz)}`;
   const d = "M" + [...BAT_TAPER.map((v) => pt(v, 1)), ...BAT_TAPER.slice().reverse().map((v) => pt(v, -1))].join("L") + "Z";
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" opacity={fade}>
       {trail.length > 1 && <polyline points={trail.map(([x, z]) => `${sx(x)},${sy(z)}`).join(" ")} fill="none" stroke={BAT_INK} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.28" />}
       {filled
         ? <path d={d} fill={BAT_INK} fillOpacity="0.14" stroke={BAT_INK} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="2 4" strokeLinejoin="round" />
@@ -133,8 +136,9 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
   const ticks = full ? Array.from({ length: Math.floor(V.z1 / 12) + 1 }, (_, i) => i * 12) : V.ticks, top = ticks[ticks.length - 1];
   // The replay position is a fraction of a frame while playing, so slow speeds glide between tracked frames instead of stepping.
   const at = (f) => {
-    const i = Math.min(Math.floor(f), body.frames - 1), a = i * STRIDE, b = Math.min(i + 1, body.frames - 1) * STRIDE, t = f - i;
-    return body.p.slice(a, a + STRIDE).map((v, q) => v + (body.p[b + q] - v) * t);
+    const last = body.frames - 1, i = Math.min(Math.floor(f), last), t = f - i, P = body.p;
+    const o = [Math.max(i - 1, 0), i, Math.min(i + 1, last), Math.min(i + 2, last)].map((k) => k * STRIDE);
+    return P.slice(o[1], o[1] + STRIDE).map((v, q) => (t === 0 ? v : glide(P[o[0] + q], v, P[o[2] + q], P[o[3] + q], t)));
   };
   const fi = body ? Math.min(Math.round(frame), body.frames - 1) : 0;
   // Floor: under the feet where the replay starts. The hitter stands nearer the camera than the front of the plate, so it sits below the plate line.
@@ -145,16 +149,22 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
     return lo == null ? null : lo - 3; // ankles sit about 3 in off the floor
   }, [body]);
   const showBody = full && body, atContact = showBody && !body.b && Math.abs(frame - body.c) <= 1;
-  // The tracked bat at this replay position: glides between frames like the body; nothing where the tracker never found it.
+  // The tracked bat at this replay position: glides between frames like the body, fades in and out at the ends of each stretch where
+  // it is drawn, and is absent where the tracker never found it.
   const bat = useMemo(() => {
     if (!full || !body || !body.b) return null;
-    const drawn = (k) => body.bt[k] !== "0", get = (k) => body.b.slice(4 * k, 4 * k + 4).map((v) => v / 10);
-    const i = Math.min(Math.floor(frame), body.frames - 1), j = Math.min(i + 1, body.frames - 1), t = frame - i;
+    const last = body.frames - 1, drawn = (k) => k >= 0 && k <= last && body.bt[k] !== "0", get = (k) => body.b.slice(4 * k, 4 * k + 4).map((v) => v / 10);
+    const i = Math.min(Math.floor(frame), last), j = Math.min(i + 1, last), t = frame - i;
     if (!drawn(i)) return null;
-    const a = get(i), b = drawn(j) ? get(j) : a, trail = [];
+    const b1 = get(i), b2 = drawn(j) ? get(j) : b1, b0 = drawn(i - 1) ? get(i - 1) : b1, b3 = drawn(j + 1) ? get(j + 1) : b2;
+    const q = b1.map((v, n) => (t === 0 ? v : glide(b0[n], v, b2[n], b3[n], t))), trail = [];
     for (let k = Math.max(0, i - 14); k <= i; k++) { if (drawn(k)) trail.push(get(k).slice(2)); else trail.length = 0; }
-    const q = a.map((v, n) => v + (b[n] - v) * t); trail.push(q.slice(2));
-    return { q, trail, filled: body.bt[t > 0.5 ? j : i] === "1" };
+    trail.push(q.slice(2));
+    let lo = i, hi = i;
+    while (drawn(lo - 1)) lo--;
+    while (drawn(hi + 1)) hi++;
+    const fade = Math.min(1, lo > 0 ? (frame - lo + 1) / 6 : 1, hi < last ? (hi - frame + 1) / 6 : 1);
+    return { q, trail, fade: Math.max(0, fade), filled: body.bt[t > 0.5 ? j : i] === "1" };
   }, [full, body, frame]);
   return (
     <div ref={ref} style={{ background: SCENE_BG, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center" }}>
@@ -540,7 +550,7 @@ export function LocationTab({ name, setName }) {
         A hollow mark was read a few frames early and can sit 2 to 4 inches high. The first and last swing of most clips are missing because the phone's slow motion export plays those seconds at normal speed.
         Swings and misses are not shown: Blast did not log them. Bat tilt, attack angle and bat speed are Blast's numbers for the same swing, matched to the video by order.
         {bats ? ` This day: ${bats}.` : ""} Front toss and machine swings are a comparison only and are not part of the bat speed model.
-        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted." + (anyBat ? " The light blue bat is tracked from the same video through the whole swing. Where it could not be followed for a few frames (it blurs just before contact, and its white face is hard to tell from the white wall) it is filled in along its path and drawn dotted. Where it could not be found at all it is left out. It draws short when it points toward or away from the camera. At contact the tracked tilt came within 10 degrees of Blast's on 27 of 31 swings. The black facility bat is not tracked: on those swings a 33 in bat appears only at contact, drawn from Blast's tilt." : " The bat is not tracked: it appears only at contact, drawn from Blast's tilt.") + " Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
+        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted. Body and bat are then smoothed, heavily while they are slow and lightly while they are fast, so the stance does not shake and the swing does not lag." + (anyBat ? " The light blue bat is tracked from the same video through the whole swing. Where it could not be followed for a few frames (it blurs just before contact, and its white face is hard to tell from the white wall) it is filled in along its path and drawn dotted. Where it could not be found at all it is left out. It draws short when it points toward or away from the camera. On a few swings the bat could not be found early in the load; there it is drawn dotted from where the same hitter held it on his other swings that day. At contact the tracked tilt came within 10 degrees of Blast's on 28 of 31 swings. The black facility bat is not tracked: on those swings a 33 in bat appears only at contact, drawn from Blast's tilt." : " The bat is not tracked: it appears only at contact, drawn from Blast's tilt.") + " Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
       </div>
     </>
   );
