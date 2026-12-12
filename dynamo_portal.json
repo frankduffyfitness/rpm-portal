@@ -1,8 +1,8 @@
 {
   "meta": {
-    "syncDate": "2026-12-12T02:21:06.355184+00:00",
+    "syncDate": "2026-12-12T17:07:12.048562+00:00",
     "source": "VALD DynaMo",
-    "totalAthletes": 178
+    "totalAthletes": 181
   },
   "athletes": {
     "Joey Muzio": {
@@ -25981,6 +25981,65 @@
       "dob": "2010-01-27",
       "tests": [
         {
+          "date": "2026-12-12",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                369.2
+              ],
+              "peakLbs": [
+                null,
+                83.0
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                1970
+              ],
+              "ttp": [
+                null,
+                2.12
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                400.5
+              ],
+              "peakLbs": [
+                null,
+                90.0
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                2646
+              ],
+              "ttp": [
+                null,
+                0.78
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        },
+        {
           "date": "2026-11-24",
           "type": "Shoulder Strength Baseline",
           "label": "Assessment",
@@ -27701,6 +27760,204 @@
               "ttp": [
                 1.03,
                 1.13
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        }
+      ]
+    },
+    "Joe Demos": {
+      "name": "Joe Demos",
+      "group": "col",
+      "dob": "2007-06-26",
+      "tests": [
+        {
+          "date": "2026-12-12",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                556.6
+              ],
+              "peakLbs": [
+                null,
+                125.1
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                2292
+              ],
+              "ttp": [
+                null,
+                1.01
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                434
+              ],
+              "peakLbs": [
+                null,
+                97.6
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                1823
+              ],
+              "ttp": [
+                null,
+                5.84
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        }
+      ]
+    },
+    "Colin Horowitz": {
+      "name": "Colin Horowitz",
+      "group": "col",
+      "dob": "2007-09-26",
+      "tests": [
+        {
+          "date": "2026-12-12",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                501
+              ],
+              "peakLbs": [
+                null,
+                112.6
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                2836
+              ],
+              "ttp": [
+                null,
+                1.25
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                456.7
+              ],
+              "peakLbs": [
+                null,
+                102.7
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                2297
+              ],
+              "ttp": [
+                null,
+                3.31
+              ]
+            }
+          ],
+          "erIr": {
+            "left": null,
+            "right": null
+          },
+          "discomfortNote": "",
+          "planNote": ""
+        }
+      ]
+    },
+    "Hudson Reed": {
+      "name": "Hudson Reed",
+      "group": "hs",
+      "dob": "2008-07-14",
+      "tests": [
+        {
+          "date": "2026-12-12",
+          "type": "Shoulder Strength Baseline",
+          "label": "Assessment",
+          "movements": [
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Shoulder Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                569
+              ],
+              "peakLbs": [
+                null,
+                127.9
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                3560
+              ],
+              "ttp": [
+                null,
+                1.08
+              ]
+            },
+            {
+              "name": "Grip Squeeze",
+              "position": "90\u00b0 Elbow Flexion",
+              "discomfort": false,
+              "peakN": [
+                null,
+                560.9
+              ],
+              "peakLbs": [
+                null,
+                126.1
+              ],
+              "asymPct": null,
+              "asymNote": "",
+              "rfd": [
+                null,
+                3264
+              ],
+              "ttp": [
+                null,
+                1.49
               ]
             }
           ],
