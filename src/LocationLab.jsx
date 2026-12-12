@@ -63,16 +63,15 @@ const BAT_TAPER = [[0, 0.6], [0.39, 0.62], [0.73, 1.3], [1, 1.3]];
 // A smooth curve through four neighbouring frames (Catmull-Rom), t from 0 to 1 between the middle two: the replay glides on an arc
 // between frames, where a straight line would kink at every frame at slow speeds.
 const glide = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-function TrackedBat({ q, filled, trail, fade, sx, sy }) {
+function TrackedBat({ q, solid, trail, fade, sx, sy }) {
   const [kx, kz, tx, tz] = q, len = Math.hypot(tx - kx, tz - kz) || 1, nx = -(tz - kz) / len, nz = (tx - kx) / len;
   const pt = ([f, w], sgn) => `${sx(kx + (tx - kx) * f + sgn * w * nx)} ${sy(kz + (tz - kz) * f + sgn * w * nz)}`;
   const d = "M" + [...BAT_TAPER.map((v) => pt(v, 1)), ...BAT_TAPER.slice().reverse().map((v) => pt(v, -1))].join("L") + "Z";
   return (
     <g pointerEvents="none" opacity={fade}>
       {trail.length > 1 && <polyline points={trail.map(([x, z]) => `${sx(x)},${sy(z)}`).join(" ")} fill="none" stroke={BAT_INK} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.28" />}
-      {filled
-        ? <path d={d} fill={BAT_INK} fillOpacity="0.14" stroke={BAT_INK} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="2 4" strokeLinejoin="round" />
-        : <path d={d} fill={BAT_INK} opacity="0.92" />}
+      <path d={d} fill={BAT_INK} opacity={0.14 + 0.78 * solid} />
+      {solid < 0.99 && <path d={d} fill="none" stroke={BAT_INK} strokeOpacity={0.6 * (1 - solid)} strokeWidth="1.2" strokeDasharray="2 4" strokeLinejoin="round" />}
     </g>
   );
 }
@@ -149,6 +148,13 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
     return lo == null ? null : lo - 3; // ankles sit about 3 in off the floor
   }, [body]);
   const showBody = full && body, atContact = showBody && !body.b && Math.abs(frame - body.c) <= 1;
+  // How surely each joint was seen at this replay position, 0 to 1: the tracker's seen / filled-in marks eased over a few frames.
+  const seenAt = (j) => {
+    if (!body) return 1;
+    let on = 0, wt = 0;
+    for (let k = Math.max(0, Math.floor(frame) - 3); k <= Math.min(body.frames - 1, Math.floor(frame) + 4); k++) { const w = Math.max(0, 1 - Math.abs(k - frame) / 4); on += w * ((body.v[k] >> j) & 1); wt += w; }
+    return wt ? on / wt : 1;
+  };
   // The tracked bat at this replay position: glides between frames like the body, fades in and out at the ends of each stretch where
   // it is drawn, and is absent where the tracker never found it.
   const bat = useMemo(() => {
@@ -164,7 +170,10 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
     while (drawn(lo - 1)) lo--;
     while (drawn(hi + 1)) hi++;
     const fade = Math.min(1, lo > 0 ? (frame - lo + 1) / 6 : 1, hi < last ? (hi - frame + 1) / 6 : 1);
-    return { q, trail, fade: Math.max(0, fade), filled: body.bt[t > 0.5 ? j : i] === "1" };
+    // tracked or filled in, eased over a few frames so the bat does not blink between the two looks
+    let on = 0, wt = 0;
+    for (let k = i - 3; k <= i + 4; k++) { if (!drawn(k)) continue; const w = Math.max(0, 1 - Math.abs(k - frame) / 4); on += w * (body.bt[k] === "2" ? 1 : 0); wt += w; }
+    return { q, trail, fade: Math.max(0, fade), solid: wt ? on / wt : 0 };
   }, [full, body, frame]);
   return (
     <div ref={ref} style={{ background: SCENE_BG, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center" }}>
@@ -185,7 +194,7 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
         <text x={padL} y={H - 8} fontSize="10.5" fill={T.muted}>{dir === 1 ? "Inside, toward the hitter" : "Outside"}</text>
         <text x={W - padR} y={H - 8} textAnchor="end" fontSize="10.5" fill={T.muted}>{dir === 1 ? "Outside" : "Inside, toward the hitter"}</text>
 
-        {showBody && <g pointerEvents="none"><Skeleton pts={at(0)} vis={0} sx={sx} sy={sy} ghost lost={body.lost[0] === "1"} /><Skeleton pts={at(frame)} vis={body.v[fi] || 0} sx={sx} sy={sy} lost={body.lost[fi] === "1"} /></g>}
+        {showBody && <g pointerEvents="none"><Skeleton pts={at(0)} sx={sx} sy={sy} ghost lost={body.lost[0] === "1"} /><Skeleton pts={at(frame)} seenAt={seenAt} sx={sx} sy={sy} lost={body.lost[fi] === "1"} /></g>}
         {atContact && picked && <Bat at={picked} dir={dir} sx={sx} sy={sy} />}
         {bat && <TrackedBat {...bat} sx={sx} sy={sy} />}
 
@@ -330,14 +339,20 @@ const SPEEDS = [[0.125, "1/8"], [0.25, "1/4"], [1, "Full"]];
 
 // lost = the tracker has put both lower legs on one foot (see the legs guard in build_swinglab_data.py): one dotted
 // leg is drawn in place of two.
-function Skeleton({ pts, vis, sx, sy, ghost, lost }) {
+function Skeleton({ pts, seenAt, sx, sy, ghost, lost }) {
   if (!pts) return null;
   const P = (j) => [sx(pts[2 * j] / 10), sy(pts[2 * j + 1] / 10)];
-  const seen = (j) => ghost || (vis >> j) & 1;
+  const seen = (j) => (ghost || !seenAt ? 1 : seenAt(j));
   const ink = ghost ? "rgba(255,255,255,0.13)" : BONE_WHITE, wd = ghost ? 2 : 3;
   const bone = ([a, b], key, guess) => {
-    const [x1, y1] = P(a), [x2, y2] = P(b), ok = !guess && seen(a) && seen(b);
-    return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth={wd} strokeLinecap="round" opacity={ok ? 1 : 0.34} strokeDasharray={ok ? undefined : "2 5"} />;
+    // how surely the tracker saw this limb, 0 to 1: solid when seen, dotted when filled in, a cross-fade between (no blinking)
+    const [x1, y1] = P(a), [x2, y2] = P(b), s = guess ? 0 : Math.min(seen(a), seen(b));
+    return (
+      <g key={key}>
+        {s > 0.01 && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth={wd} strokeLinecap="round" opacity={s} />}
+        {s < 0.99 && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth={wd} strokeLinecap="round" opacity={0.34 * (1 - s)} strokeDasharray="2 5" />}
+      </g>
+    );
   };
   const [hx, hy] = P(0), [nx, ny] = P(1), unit = Math.abs(sy(0) - sy(1));
   return (
@@ -550,7 +565,7 @@ export function LocationTab({ name, setName }) {
         A hollow mark was read a few frames early and can sit 2 to 4 inches high. The first and last swing of most clips are missing because the phone's slow motion export plays those seconds at normal speed.
         Swings and misses are not shown: Blast did not log them. Bat tilt, attack angle and bat speed are Blast's numbers for the same swing, matched to the video by order.
         {bats ? ` This day: ${bats}.` : ""} Front toss and machine swings are a comparison only and are not part of the bat speed model.
-        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted. Body and bat are then smoothed, heavily while they are slow and lightly while they are fast, so the stance does not shake and the swing does not lag." + (anyBat ? " The light blue bat is tracked from the same video through the whole swing. Where it could not be followed for a few frames (it blurs just before contact, and its white face is hard to tell from the white wall) it is filled in along its path and drawn dotted. Where it could not be found at all it is left out. It draws short when it points toward or away from the camera. On a few swings the bat could not be found early in the load; there it is drawn dotted from where the same hitter held it on his other swings that day. At contact the tracked tilt came within 10 degrees of Blast's on 28 of 31 swings. The black facility bat is not tracked: on those swings a 33 in bat appears only at contact, drawn from Blast's tilt." : " The bat is not tracked: it appears only at contact, drawn from Blast's tilt.") + " Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
+        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted. On 3 swings it slid a lower leg onto the other foot; that foot is put back where it was planted and drawn dotted. Body and bat are then smoothed, heavily while they are slow and lightly while they are fast, so the stance does not shake and the swing does not lag." + (anyBat ? " The light blue bat is tracked from the same video through the whole swing: by its colour, and while it is moving by its motion, which also finds its white face. Where it could not be followed for a few frames (it blurs and points at the camera just before and just after contact) it is filled in along its path and drawn dotted. Where it could not be found at all it is left out. It draws short when it points toward or away from the camera. Where the white face sat still against the wall in the load it could not be found; there the bat is drawn dotted from where the same hitter held it on his other swings that day. At contact the tracked tilt came within 10 degrees of Blast's on 29 of 31 swings. The black facility bat is not tracked: on those swings a 33 in bat appears only at contact, drawn from Blast's tilt." : " The bat is not tracked: it appears only at contact, drawn from Blast's tilt.") + " Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
       </div>
     </>
   );
