@@ -53,7 +53,7 @@ const VIEWS = {
 // Strike zone: the plate's 17 in wide, from 27% to 53.5% of the hitter's standing height (the 2026 MLB challenge-system zone).
 // With no height on file (swing_data.json locations[].height, inches) it is drawn for a 6 ft hitter and labeled generic.
 const zoneFor = (h) => ({ lo: 0.27 * (h || 72), hi: 0.535 * (h || 72), sized: !!h });
-const feet = (h) => `${Math.floor(h / 12)} ft ${Math.round(h % 12)}`;
+const feet = (h) => `${Math.floor(h / 12)} ft ${+(h % 12).toFixed(1)}`;
 const FIGURE = "#262B34";
 
 // A 33 in bat at true scale, set on a contact spot at Blast's vertical bat angle (the barrel points away from the hitter).
