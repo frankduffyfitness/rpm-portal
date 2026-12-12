@@ -55,6 +55,24 @@ const VIEWS = {
 const zoneFor = (h) => ({ lo: 0.27 * (h || 72), hi: 0.535 * (h || 72), sized: !!h });
 const feet = (h) => `${Math.floor(h / 12)} ft ${+(h % 12).toFixed(1)}`;
 const FIGURE = "#262B34";
+const BAT_INK = "#EDEFF2";
+
+// The bat as tracked from the video (tools/bat_track.py): knob and barrel end per frame, in the same inches as the body.
+// Half widths are a real bat's, placed by share of the drawn length, so a bat pointing toward or away from the camera draws short and thick.
+const BAT_TAPER = [[0, 0.6], [0.39, 0.62], [0.73, 1.3], [1, 1.3]];
+function TrackedBat({ q, filled, trail, sx, sy }) {
+  const [kx, kz, tx, tz] = q, len = Math.hypot(tx - kx, tz - kz) || 1, nx = -(tz - kz) / len, nz = (tx - kx) / len;
+  const pt = ([f, w], sgn) => `${sx(kx + (tx - kx) * f + sgn * w * nx)} ${sy(kz + (tz - kz) * f + sgn * w * nz)}`;
+  const d = "M" + [...BAT_TAPER.map((v) => pt(v, 1)), ...BAT_TAPER.slice().reverse().map((v) => pt(v, -1))].join("L") + "Z";
+  return (
+    <g pointerEvents="none">
+      {trail.length > 1 && <polyline points={trail.map(([x, z]) => `${sx(x)},${sy(z)}`).join(" ")} fill="none" stroke={BAT_INK} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.28" />}
+      {filled
+        ? <path d={d} fill={BAT_INK} fillOpacity="0.14" stroke={BAT_INK} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="2 4" strokeLinejoin="round" />
+        : <path d={d} fill={BAT_INK} opacity="0.92" />}
+    </g>
+  );
+}
 
 // A 33 in bat at true scale, set on a contact spot at Blast's vertical bat angle (the barrel points away from the hitter).
 const BAT_SHAPE = [[27, 0.6], [14, 0.62], [3, 1.3], [-6, 1.3]]; // inches up the bat from the ball toward the knob, half width
@@ -126,7 +144,18 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
     for (let k = 0; k < body.frames && (k < 15 || lo == null); k++) { if (body.lost[k] === "1") continue; for (const j of [13, 14]) { const z = body.p[k * STRIDE + 2 * j + 1] / 10; if (lo == null || z < lo) lo = z; } }
     return lo == null ? null : lo - 3; // ankles sit about 3 in off the floor
   }, [body]);
-  const showBody = full && body, atContact = showBody && Math.abs(frame - body.c) <= 1;
+  const showBody = full && body, atContact = showBody && !body.b && Math.abs(frame - body.c) <= 1;
+  // The tracked bat at this replay position: glides between frames like the body; nothing where the tracker never found it.
+  const bat = useMemo(() => {
+    if (!full || !body || !body.b) return null;
+    const drawn = (k) => body.bt[k] !== "0", get = (k) => body.b.slice(4 * k, 4 * k + 4).map((v) => v / 10);
+    const i = Math.min(Math.floor(frame), body.frames - 1), j = Math.min(i + 1, body.frames - 1), t = frame - i;
+    if (!drawn(i)) return null;
+    const a = get(i), b = drawn(j) ? get(j) : a, trail = [];
+    for (let k = Math.max(0, i - 14); k <= i; k++) { if (drawn(k)) trail.push(get(k).slice(2)); else trail.length = 0; }
+    const q = a.map((v, n) => v + (b[n] - v) * t); trail.push(q.slice(2));
+    return { q, trail, filled: body.bt[t > 0.5 ? j : i] === "1" };
+  }, [full, body, frame]);
   return (
     <div ref={ref} style={{ background: SCENE_BG, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center" }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={full ? "Contact location from behind the plate, with the hitter's body" : "Contact location from behind the plate"} style={{ display: "block", fontFamily: FONT }}>
@@ -148,6 +177,7 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
 
         {showBody && <g pointerEvents="none"><Skeleton pts={at(0)} vis={0} sx={sx} sy={sy} ghost lost={body.lost[0] === "1"} /><Skeleton pts={at(frame)} vis={body.v[fi] || 0} sx={sx} sy={sy} lost={body.lost[fi] === "1"} /></g>}
         {atContact && picked && <Bat at={picked} dir={dir} sx={sx} sy={sy} />}
+        {bat && <TrackedBat {...bat} sx={sx} sy={sy} />}
 
         {swings.map((s) => <line key={"l" + s.key} {...tilt(s, 2.1)} stroke={color(s)} strokeWidth="1.5" strokeLinecap="round" opacity={s.key === sel ? 0 : 0.4} />)}
         {averages.map((a) => (
@@ -425,10 +455,12 @@ export function LocationTab({ name, setName }) {
   const cur = listed.find((s) => s.key === sel) || listed.find((s) => s.x != null && s.body) || listed.find((s) => s.x != null) || listed[0] || null;
   const body = cur && cur.body ? cur.body : null;
   const rp = useReplay(body);
-  // Whole hitter framing: at least the default box, grown to hold every tracked body of the day so the scale holds from swing to swing.
+  // Whole hitter framing: at least the default box, grown to hold every tracked body and bat of the day so the scale holds from swing to swing.
   const box = useMemo(() => {
     const dir = hitter && hitter.bats === "L" ? -1 : 1, b = { ...VIEWS.full };
     for (const it of items) { if (!it.body) continue; const P = it.body.p; for (let i = 0; i < P.length; i += 2) { const x = (dir * P[i]) / 10, z = P[i + 1] / 10; if (x - 4 < b.x0) b.x0 = x - 4; if (x + 4 > b.x1) b.x1 = x + 4; if (z - 5 < b.z0) b.z0 = z - 5; if (z + 7 > b.z1) b.z1 = z + 7; } }
+    // ... and every tracked bat (frames where it is drawn)
+    for (const it of items) { const B = it.body && it.body.b; if (!B) continue; for (let i = 0; i < B.length; i += 2) { if (it.body.bt[i >> 2] === "0") continue; const x = (dir * B[i]) / 10, z = B[i + 1] / 10; if (x - 3 < b.x0) b.x0 = x - 3; if (x + 3 > b.x1) b.x1 = x + 3; if (z - 3 < b.z0) b.z0 = z - 3; if (z + 3 > b.z1) b.z1 = z + 3; } }
     return b;
   }, [items, hitter]);
 
@@ -437,7 +469,7 @@ export function LocationTab({ name, setName }) {
   // With no tracked body to draw, a generic figure holds the bat on the selected swing, else on the first mode's average.
   const figureAt = (cur && cur.x != null ? cur : null) || averages[0] || null;
   const bats = rows.map((r) => `${MODE_NAME[r.mode].toLowerCase()} on the ${r.bat}`).join(", ");
-  const anyBody = items.some((s) => s.body);
+  const anyBody = items.some((s) => s.body), anyBat = items.some((s) => s.body && s.body.b);
   const zone = zoneFor(hitter.height);
 
   return (
@@ -483,7 +515,8 @@ export function LocationTab({ name, setName }) {
               {colorBy === "aa" && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>Attack angle {AA_RAMP.map((c, i) => <span key={c} title={AA_STEPS[i]} style={{ width: 12, height: 8, borderRadius: 2, background: c }} />)} under 5° to 20° and up</span>}
               {view === "full" && body && <span>Dotted limb = filled in where the tracker lost it</span>}
               {view === "full" && body && <span>Faint outline = where the body started</span>}
-              {view === "full" && body && cur.x != null && <span>Bat drawn at contact, 33 in at Blast's tilt</span>}
+              {view === "full" && body && body.b && <span>Bat tracked from the video, with the barrel's recent path. Dotted bat = filled in between tracked frames</span>}
+              {view === "full" && body && !body.b && cur.x != null && <span>Bat drawn at contact only, 33 in at Blast's tilt</span>}
               {view === "full" && !body && figureAt && <span>No tracked body for this swing: a generic 6 ft hitter and 33 in bat stand in, for scale</span>}
               {view === "close" && anyBody && <span>Whole hitter shows the body for the selected swing</span>}
               {zone.sized
@@ -507,7 +540,7 @@ export function LocationTab({ name, setName }) {
         A hollow mark was read a few frames early and can sit 2 to 4 inches high. The first and last swing of most clips are missing because the phone's slow motion export plays those seconds at normal speed.
         Swings and misses are not shown: Blast did not log them. Bat tilt, attack angle and bat speed are Blast's numbers for the same swing, matched to the video by order.
         {bats ? ` This day: ${bats}.` : ""} Front toss and machine swings are a comparison only and are not part of the bat speed model.
-        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted. The bat is not tracked: it appears only at contact, drawn from Blast's tilt. Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
+        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted." + (anyBat ? " The light blue bat is tracked from the same video through the whole swing. Where it could not be followed for a few frames (it blurs just before contact, and its white face is hard to tell from the white wall) it is filled in along its path and drawn dotted. Where it could not be found at all it is left out. It draws short when it points toward or away from the camera. At contact the tracked tilt came within 10 degrees of Blast's on 27 of 31 swings. The black facility bat is not tracked: on those swings a 33 in bat appears only at contact, drawn from Blast's tilt." : " The bat is not tracked: it appears only at contact, drawn from Blast's tilt.") + " Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
       </div>
     </>
   );
