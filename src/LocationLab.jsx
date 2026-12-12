@@ -50,8 +50,10 @@ const VIEWS = {
   close: { x0: -15, x1: 15, z0: 14, z1: 44, ticks: [16, 20, 24, 28, 32, 36, 40, 44] },
   full: { x0: -58, x1: 26, z0: 0, z1: 76 }, // the least the whole hitter view shows; it grows to fit the tracked bodies
 };
-// A stand-in strike zone, for scale only: the plate's 17 in, from the knees to the midpoint of the torso on a 6 ft hitter.
-const ZONE = { lo: 18, hi: 42 };
+// Strike zone: the plate's 17 in wide, from 27% to 53.5% of the hitter's standing height (the 2026 MLB challenge-system zone).
+// With no height on file (swing_data.json locations[].height, inches) it is drawn for a 6 ft hitter and labeled generic.
+const zoneFor = (h) => ({ lo: 0.27 * (h || 72), hi: 0.535 * (h || 72), sized: !!h });
+const feet = (h) => `${Math.floor(h / 12)} ft ${Math.round(h % 12)}`;
 const FIGURE = "#262B34";
 
 // A 33 in bat at true scale, set on a contact spot at Blast's vertical bat angle (the barrel points away from the hitter).
@@ -96,8 +98,9 @@ function GenericHitter({ at, dir, sx, sy, u }) {
 }
 
 // body = the selected swing's tracked joints (or null), frame = where the replay is.
-function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view, box, body, frame, figureAt }) {
+function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view, box, body, frame, figureAt, zone }) {
   const [ref, size] = useMeasure();
+  const ZONE = zone;
   const full = view === "full", V = full ? box : VIEWS.close;
   const dir = bats === "L" ? -1 : 1; // the barrel points away from the hitter
   const xa = dir === 1 ? V.x0 : -V.x1, xb = dir === 1 ? V.x1 : -V.x0;
@@ -110,7 +113,12 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
   const label = (s) => `${MODE_NAME[s.mode]}, swing ${s.n}: ${s.z.toFixed(1)} inches high, ${sideText(s.x, bats)}, bat angle ${s.vba.toFixed(0)} degrees, attack angle ${signed(s.aa)} degrees`;
   const r = full ? 3.6 : 5.5;
   const ticks = full ? Array.from({ length: Math.floor(V.z1 / 12) + 1 }, (_, i) => i * 12) : V.ticks, top = ticks[ticks.length - 1];
-  const at = (f) => body.p.slice(f * STRIDE, f * STRIDE + STRIDE);
+  // The replay position is a fraction of a frame while playing, so slow speeds glide between tracked frames instead of stepping.
+  const at = (f) => {
+    const i = Math.min(Math.floor(f), body.frames - 1), a = i * STRIDE, b = Math.min(i + 1, body.frames - 1) * STRIDE, t = f - i;
+    return body.p.slice(a, a + STRIDE).map((v, q) => v + (body.p[b + q] - v) * t);
+  };
+  const fi = body ? Math.min(Math.round(frame), body.frames - 1) : 0;
   // Floor: under the feet where the replay starts. The hitter stands nearer the camera than the front of the plate, so it sits below the plate line.
   const floor = useMemo(() => {
     if (!body) return null;
@@ -131,14 +139,14 @@ function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view,
         {showBody && floor != null && <line x1={padL} x2={W - padR} y1={sy(floor)} y2={sy(floor)} stroke="rgba(255,255,255,0.16)" />}
         {full && !body && figureAt && <GenericHitter at={figureAt} dir={dir} sx={sx} sy={sy} u={u} />}
         <rect x={sx(-8.5)} y={sy(ZONE.hi)} width={17 * u} height={(ZONE.hi - ZONE.lo) * u} fill="none" stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" />
-        <text x={sx(0)} y={sy(ZONE.lo) + 13} textAnchor="middle" fontSize="10" fill={T.dim}>strike zone</text>
+        <text x={sx(0)} y={sy(ZONE.lo) + 13} textAnchor="middle" fontSize="10" fill={T.dim}>{ZONE.sized ? "strike zone" : "generic zone"}</text>
         {full
           ? <g><rect x={sx(-8.5)} y={sy(0) - 2} width={17 * u} height="4" rx="1" fill="rgba(255,255,255,0.6)" /><text x={sx(0)} y={sy(0) + 15} textAnchor="middle" fontSize="10" fill={T.dim}>front of plate</text></g>
           : <path d={`M${sx(-8.5)} ${py}H${sx(8.5)}V${py + 9}L${sx(0)} ${py + 20}L${sx(-8.5)} ${py + 9}Z`} fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.28)" />}
         <text x={padL} y={H - 8} fontSize="10.5" fill={T.muted}>{dir === 1 ? "Inside, toward the hitter" : "Outside"}</text>
         <text x={W - padR} y={H - 8} textAnchor="end" fontSize="10.5" fill={T.muted}>{dir === 1 ? "Outside" : "Inside, toward the hitter"}</text>
 
-        {showBody && <g pointerEvents="none"><Skeleton pts={at(0)} vis={0} sx={sx} sy={sy} ghost lost={body.lost[0] === "1"} /><Skeleton pts={at(frame)} vis={body.v[frame] || 0} sx={sx} sy={sy} lost={body.lost[frame] === "1"} /></g>}
+        {showBody && <g pointerEvents="none"><Skeleton pts={at(0)} vis={0} sx={sx} sy={sy} ghost lost={body.lost[0] === "1"} /><Skeleton pts={at(frame)} vis={body.v[fi] || 0} sx={sx} sy={sy} lost={body.lost[fi] === "1"} /></g>}
         {atContact && picked && <Bat at={picked} dir={dir} sx={sx} sy={sy} />}
 
         {swings.map((s) => <line key={"l" + s.key} {...tilt(s, 2.1)} stroke={color(s)} strokeWidth="1.5" strokeLinecap="round" opacity={s.key === sel ? 0 : 0.4} />)}
@@ -309,7 +317,6 @@ function useReplay(swing) {
   const [frame, setFrame] = useState(swing ? swing.c : 0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(0.25);
-  const acc = useRef(0);
   const last = swing ? swing.frames - 1 : 0;
   useEffect(() => { setFrame(swing ? swing.c : 0); setPlaying(false); }, [swing]);
   useEffect(() => {
@@ -317,17 +324,16 @@ function useReplay(swing) {
     let id, prev = null;
     const tick = (now) => {
       if (prev != null) {
-        acc.current += ((now - prev) / 1000) * RATE * speed;
-        const step = Math.floor(acc.current);
-        if (step) { acc.current -= step; setFrame((f) => { const n = f + step; if (n >= last) { setPlaying(false); return last; } return n; }); }
+        const step = ((now - prev) / 1000) * RATE * speed;
+        setFrame((f) => { const n = f + step; if (n >= last) { setPlaying(false); return last; } return n; });
       }
       prev = now; id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
   }, [playing, speed, swing, last]);
-  const go = (f) => { setPlaying(false); setFrame((cur) => Math.max(0, Math.min(last, typeof f === "function" ? f(cur) : f))); };
-  const toggle = () => { if (!playing && frame >= last) setFrame(0); acc.current = 0; setPlaying(!playing); };
+  const go = (f) => { setPlaying(false); setFrame((cur) => Math.max(0, Math.min(last, Math.round(typeof f === "function" ? f(Math.round(cur)) : f)))); };
+  const toggle = () => { if (!playing && frame >= last) setFrame(0); setPlaying(!playing); };
   return { frame: Math.min(frame, last), last, playing, speed, setSpeed, go, toggle };
 }
 
@@ -339,7 +345,7 @@ function Transport({ swing, rp }) {
     <div role="group" aria-label="Body replay">
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
         <button type="button" onClick={rp.toggle} style={{ ...btn, minWidth: 64, background: "rgba(79,255,176,0.12)", color: T.green, borderColor: "rgba(79,255,176,0.3)" }}>{rp.playing ? "Pause" : "Play"}</button>
-        <input type="range" min={0} max={rp.last} value={rp.frame} aria-label="Position in the swing" aria-valuetext={when}
+        <input type="range" min={0} max={rp.last} value={Math.round(rp.frame)} aria-label="Position in the swing" aria-valuetext={when}
           onChange={(e) => rp.go(+e.target.value)} style={{ flex: 1, minWidth: 0, accentColor: T.green, height: 30 }} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 }}>
@@ -432,6 +438,7 @@ export function LocationTab({ name, setName }) {
   const figureAt = (cur && cur.x != null ? cur : null) || averages[0] || null;
   const bats = rows.map((r) => `${MODE_NAME[r.mode].toLowerCase()} on the ${r.bat}`).join(", ");
   const anyBody = items.some((s) => s.body);
+  const zone = zoneFor(hitter.height);
 
   return (
     <>
@@ -470,15 +477,18 @@ export function LocationTab({ name, setName }) {
         diagram={() => (
           <div>
             <Plot swings={shown} averages={averages} colorBy={colorBy} bats={hitter.bats} sel={cur ? cur.key : null} hov={hov} onSel={setSel} onHover={setHov}
-              view={view} box={box} body={body} frame={rp.frame} figureAt={figureAt} />
+              view={view} box={box} body={body} frame={rp.frame} figureAt={figureAt} zone={zone} />
             {view === "full" && body && <Transport swing={body} rp={rp} />}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", fontSize: 10.5, color: T.muted, marginTop: 10, lineHeight: 1.4 }}>
               {colorBy === "aa" && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>Attack angle {AA_RAMP.map((c, i) => <span key={c} title={AA_STEPS[i]} style={{ width: 12, height: 8, borderRadius: 2, background: c }} />)} under 5° to 20° and up</span>}
-              {view === "full" && body && <span>Dotted limb = the tracker's guess</span>}
+              {view === "full" && body && <span>Dotted limb = filled in where the tracker lost it</span>}
               {view === "full" && body && <span>Faint outline = where the body started</span>}
               {view === "full" && body && cur.x != null && <span>Bat drawn at contact, 33 in at Blast's tilt</span>}
               {view === "full" && !body && figureAt && <span>No tracked body for this swing: a generic 6 ft hitter and 33 in bat stand in, for scale</span>}
               {view === "close" && anyBody && <span>Whole hitter shows the body for the selected swing</span>}
+              {zone.sized
+                ? <span>Strike zone sized to {hitter.name.split(" ")[0]} at {feet(hitter.height)}: {zone.lo.toFixed(0)} to {zone.hi.toFixed(0)} in high</span>
+                : <span>Strike zone is generic (a 6 ft hitter): no height on file for {hitter.name.split(" ")[0]}</span>}
               {averages.length > 0 && <span>Ring = the mode's average spot and tilt</span>}
               {shown.some((s) => s.rough) && <span>Hollow mark = rough read</span>}
               <span>{shown.length} swings shown</span>
@@ -490,12 +500,14 @@ export function LocationTab({ name, setName }) {
       />
 
       <div style={{ fontSize: 10, color: T.faint, lineHeight: 1.6, marginTop: 8 }}>
-        The dashed strike zone is a stand-in for scale (the plate's 17 inches wide, 18 to 42 inches high, about right for a 6 foot hitter), not a zone fitted to this hitter.
+        {zone.sized
+          ? `The dashed strike zone is sized to ${hitter.name.split(" ")[0]}'s standing height (${feet(hitter.height)}): the plate's 17 inches wide, from 27% to 53.5% of height, which is the zone the 2026 MLB challenge system uses. It is a reference, not an umpire's zone.`
+          : "The dashed strike zone is generic: the plate's 17 inches wide, from 27% to 53.5% of a 6 foot hitter's height (the zone the 2026 MLB challenge system uses). It is sized to this hitter once a height is on file."}{" "}
         Contact location comes from video shot behind the plate: the ball's last tracked spot before contact, scaled off the 17 inch plate. Height is good to about 1 to 2 inches.
         A hollow mark was read a few frames early and can sit 2 to 4 inches high. The first and last swing of most clips are missing because the phone's slow motion export plays those seconds at normal speed.
         Swings and misses are not shown: Blast did not log them. Bat tilt, attack angle and bat speed are Blast's numbers for the same swing, matched to the video by order.
         {bats ? ` This day: ${bats}.` : ""} Front toss and machine swings are a comparison only and are not part of the bat speed model.
-        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. From behind the plate the two legs often read as one near contact; when they do, a single dotted leg is drawn. The bat is not tracked: it appears only at contact, drawn from Blast's tilt. Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
+        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. Each video frame is read five ways and the reads are combined. Where the tracker still loses a joint, most often a leg in the follow-through, it is filled in from the frames around it and drawn dotted. The bat is not tracked: it appears only at contact, drawn from Blast's tilt. Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
       </div>
     </>
   );
