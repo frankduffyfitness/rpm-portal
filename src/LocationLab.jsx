@@ -9,9 +9,9 @@
 // x = inches from the middle of the plate as the camera sees it (+ = first-base side),
 // z = inches off the ground. Descriptive only: nothing here feeds the bat speed model.
 //
-// Body movement card (Frank, 12/11/26): a skeleton replay of the same swing. swing_pose.json holds joint
-// positions only (no footage), tracked on the Mac with Apple Vision (video_match_*/tools/pose_swings.py)
-// and put in the same inch frame as the plot. It loads on demand so the other tabs do not carry it.
+// Body movement (Frank, 12/11/26): the selected swing's own body, replayed on the same plot ("it should just match up
+// with each pitch"). swing_pose.json holds joint positions only (no footage), tracked on the Mac with Apple Vision
+// (video_match_*/tools/pose_swings.py) in the plot's inch frame. It loads on demand so the other tabs do not carry it.
 import { useEffect, useMemo, useRef, useState } from "react";
 import SWING_DATA from "./swing_data.json";
 import { T, FONT, mean, fmt, shortDate, eyebrow, SCENE_BG, GROUP_LABEL, useMeasure, Segmented, AnalysisCard, pillStyle } from "./labKit.jsx";
@@ -48,19 +48,27 @@ function Mark({ mode, x, y, r = 5.5, ...rest }) {
 // x ranges are for a right-handed hitter (the body on the negative side) and are mirrored for a lefty.
 const VIEWS = {
   close: { x0: -15, x1: 15, z0: 14, z1: 44, ticks: [16, 20, 24, 28, 32, 36, 40, 44] },
-  full: { x0: -58, x1: 26, z0: 0, z1: 76, ticks: [0, 12, 24, 36, 48, 60, 72] },
+  full: { x0: -58, x1: 26, z0: 0, z1: 76 }, // the least the whole hitter view shows; it grows to fit the tracked bodies
 };
 // A stand-in strike zone, for scale only: the plate's 17 in, from the knees to the midpoint of the torso on a 6 ft hitter.
 const ZONE = { lo: 18, hi: 42 };
 const FIGURE = "#262B34";
 
+// A 33 in bat at true scale, set on a contact spot at Blast's vertical bat angle (the barrel points away from the hitter).
+const BAT_SHAPE = [[27, 0.6], [14, 0.62], [3, 1.3], [-6, 1.3]]; // inches up the bat from the ball toward the knob, half width
+function Bat({ at, dir, sx, sy }) {
+  const a = (Math.abs(at.vba) * Math.PI) / 180;
+  const pt = ([d, w], sgn) => `${sx(dir * (dir * at.x - d * Math.cos(a) + sgn * w * Math.sin(a)))} ${sy(at.z + d * Math.sin(a) + sgn * w * Math.cos(a))}`;
+  return <path d={"M" + [...BAT_SHAPE.map((q) => pt(q, 1)), ...BAT_SHAPE.slice().reverse().map((q) => pt(q, -1))].join("L") + "Z"} fill="#EDEFF2" opacity="0.92" pointerEvents="none" />;
+}
+
 // A generic 6 ft hitter at contact, seen from behind the plate, holding a 33 in bat on the given swing's spot and tilt.
-// A stand-in for scale, not the athlete: only the bat's angle and where its barrel meets the ball come from data.
+// Used only when the selected swing has no tracked body. A stand-in for scale, not the athlete.
 // Drawn in the hitter's own frame (body on the negative side); X() mirrors it for a lefty.
 function GenericHitter({ at, dir, sx, sy, u }) {
   const a = (Math.abs(at.vba) * Math.PI) / 180, bx = dir * at.x, X = (x) => sx(dir * x), Y = sy;
   const along = (d) => [bx - d * Math.cos(a), at.z + d * Math.sin(a)]; // d inches up the bat from the ball, toward the knob
-  const [hx, hz] = along(21), px = Math.sin(a), pz = Math.cos(a);       // hands grip about 21 in from the sweet spot
+  const [hx, hz] = along(21);                                           // hands grip about 21 in from the sweet spot
   const lean = ((12 + 0.55 * Math.abs(at.vba)) * Math.PI) / 180;         // a steeper bat goes with more tilt over the plate
   const hip = [-31, 37], sh = [hip[0] + 19 * Math.sin(lean), hip[1] + 19 * Math.cos(lean)];
   const head = [sh[0] + 9.5 * Math.sin(lean * 0.6), sh[1] + 9.5 * Math.cos(lean * 0.6)];
@@ -71,8 +79,6 @@ function GenericHitter({ at, dir, sx, sy, u }) {
   };
   const line = (pts) => "M" + pts.map(([x, z]) => `${X(x)} ${Y(z)}`).join("L");
   const body = { fill: "none", stroke: FIGURE, strokeLinecap: "round", strokeLinejoin: "round" };
-  const bat = [[27, 0.6], [14, 0.62], [3, 1.3], [-6, 1.3]]; // inches from the ball, half width: knob to barrel end
-  const edge = (sgn) => bat.map(([d, w]) => { const [x, z] = along(d); return [x + sgn * w * px, z + sgn * w * pz]; });
   return (
     <g pointerEvents="none">
       <path d={line([[-34, 36], [-36, 19.5], [-37.5, 3.5], [-33, 1.8]])} {...body} strokeWidth={5.6 * u} />
@@ -83,15 +89,16 @@ function GenericHitter({ at, dir, sx, sy, u }) {
       <circle cx={X(head[0])} cy={Y(head[1])} r={4.7 * u} fill={FIGURE} />
       <path d={arm(shA)} {...body} strokeWidth={3.9 * u} />
       <path d={arm(shB)} {...body} strokeWidth={3.9 * u} />
-      <path d={line([...edge(1), ...edge(-1).reverse()]) + "Z"} fill="#EDEFF2" opacity="0.92" />
+      <Bat at={at} dir={dir} sx={sx} sy={sy} />
       <circle cx={X(hx)} cy={Y(hz)} r={2.6 * u} fill={FIGURE} stroke={SCENE_BG} strokeWidth="1" />
     </g>
   );
 }
 
-function Plot({ swings, averages, colorBy, bats, sel, onSel, onPick, view, figureAt }) {
+// body = the selected swing's tracked joints (or null), frame = where the replay is.
+function Plot({ swings, averages, colorBy, bats, sel, hov, onSel, onHover, view, box, body, frame, figureAt }) {
   const [ref, size] = useMeasure();
-  const full = view === "full", V = VIEWS[view];
+  const full = view === "full", V = full ? box : VIEWS.close;
   const dir = bats === "L" ? -1 : 1; // the barrel points away from the hitter
   const xa = dir === 1 ? V.x0 : -V.x1, xb = dir === 1 ? V.x1 : -V.x0;
   const W = Math.min(size.w || 320, 600), padL = 40, padR = 10, padT = 14, padB = full ? 30 : 62;
@@ -99,26 +106,40 @@ function Plot({ swings, averages, colorBy, bats, sel, onSel, onPick, view, figur
   const sx = (v) => padL + (v - xa) * u, sy = (v) => padT + (V.z1 - v) * u;
   const tilt = (s, half) => { const a = (Math.abs(s.vba) * Math.PI) / 180, dx = dir * half * u * Math.cos(a), dy = half * u * Math.sin(a); return { x1: sx(s.x) - dx, y1: sy(s.z) - dy, x2: sx(s.x) + dx, y2: sy(s.z) + dy }; };
   const color = (s) => (colorBy === "aa" ? aaColor(s.aa) : MODE_COLOR[s.mode]);
-  const py = sy(V.z0) + 16, picked = swings.find((s) => s.key === sel);
+  const py = sy(V.z0) + 16, picked = swings.find((s) => s.key === sel), hovered = hov !== sel && swings.find((s) => s.key === hov);
   const label = (s) => `${MODE_NAME[s.mode]}, swing ${s.n}: ${s.z.toFixed(1)} inches high, ${sideText(s.x, bats)}, bat angle ${s.vba.toFixed(0)} degrees, attack angle ${signed(s.aa)} degrees`;
-  const r = full ? 3.6 : 5.5, top = V.ticks[V.ticks.length - 1];
+  const r = full ? 3.6 : 5.5;
+  const ticks = full ? Array.from({ length: Math.floor(V.z1 / 12) + 1 }, (_, i) => i * 12) : V.ticks, top = ticks[ticks.length - 1];
+  const at = (f) => body.p.slice(f * STRIDE, f * STRIDE + STRIDE);
+  // Floor: under the feet where the replay starts. The hitter stands nearer the camera than the front of the plate, so it sits below the plate line.
+  const floor = useMemo(() => {
+    if (!body) return null;
+    let lo = null;
+    for (let k = 0; k < body.frames && (k < 15 || lo == null); k++) { if (body.lost[k] === "1") continue; for (const j of [13, 14]) { const z = body.p[k * STRIDE + 2 * j + 1] / 10; if (lo == null || z < lo) lo = z; } }
+    return lo == null ? null : lo - 3; // ankles sit about 3 in off the floor
+  }, [body]);
+  const showBody = full && body, atContact = showBody && Math.abs(frame - body.c) <= 1;
   return (
     <div ref={ref} style={{ background: SCENE_BG, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center" }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={full ? "Contact location from behind the plate, with a generic hitter for scale" : "Contact location from behind the plate"} style={{ display: "block", fontFamily: FONT }}>
-        {V.ticks.map((z) => (
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={full ? "Contact location from behind the plate, with the hitter's body" : "Contact location from behind the plate"} style={{ display: "block", fontFamily: FONT }}>
+        {ticks.map((z) => (
           <g key={z}>
-            <line x1={padL} x2={W - padR} y1={sy(z)} y2={sy(z)} stroke={full && z === 0 ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.06)"} />
+            <line x1={padL} x2={W - padR} y1={sy(z)} y2={sy(z)} stroke="rgba(255,255,255,0.06)" />
             <text x={padL - 7} y={sy(z) + 3.5} textAnchor="end" fontSize="10" fill={T.dim}>{z === top ? z + " in" : z}</text>
           </g>
         ))}
-        {full && figureAt && <GenericHitter at={figureAt} dir={dir} sx={sx} sy={sy} u={u} />}
+        {showBody && floor != null && <line x1={padL} x2={W - padR} y1={sy(floor)} y2={sy(floor)} stroke="rgba(255,255,255,0.16)" />}
+        {full && !body && figureAt && <GenericHitter at={figureAt} dir={dir} sx={sx} sy={sy} u={u} />}
         <rect x={sx(-8.5)} y={sy(ZONE.hi)} width={17 * u} height={(ZONE.hi - ZONE.lo) * u} fill="none" stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" />
         <text x={sx(0)} y={sy(ZONE.lo) + 13} textAnchor="middle" fontSize="10" fill={T.dim}>strike zone</text>
         {full
-          ? <rect x={sx(-8.5)} y={sy(0) - 2} width={17 * u} height="4" rx="1" fill="rgba(255,255,255,0.6)" />
+          ? <g><rect x={sx(-8.5)} y={sy(0) - 2} width={17 * u} height="4" rx="1" fill="rgba(255,255,255,0.6)" /><text x={sx(0)} y={sy(0) + 15} textAnchor="middle" fontSize="10" fill={T.dim}>front of plate</text></g>
           : <path d={`M${sx(-8.5)} ${py}H${sx(8.5)}V${py + 9}L${sx(0)} ${py + 20}L${sx(-8.5)} ${py + 9}Z`} fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.28)" />}
         <text x={padL} y={H - 8} fontSize="10.5" fill={T.muted}>{dir === 1 ? "Inside, toward the hitter" : "Outside"}</text>
         <text x={W - padR} y={H - 8} textAnchor="end" fontSize="10.5" fill={T.muted}>{dir === 1 ? "Outside" : "Inside, toward the hitter"}</text>
+
+        {showBody && <g pointerEvents="none"><Skeleton pts={at(0)} vis={0} sx={sx} sy={sy} ghost lost={body.lost[0] === "1"} /><Skeleton pts={at(frame)} vis={body.v[frame] || 0} sx={sx} sy={sy} lost={body.lost[frame] === "1"} /></g>}
+        {atContact && picked && <Bat at={picked} dir={dir} sx={sx} sy={sy} />}
 
         {swings.map((s) => <line key={"l" + s.key} {...tilt(s, 2.1)} stroke={color(s)} strokeWidth="1.5" strokeLinecap="round" opacity={s.key === sel ? 0 : 0.4} />)}
         {averages.map((a) => (
@@ -130,15 +151,16 @@ function Plot({ swings, averages, colorBy, bats, sel, onSel, onPick, view, figur
         ))}
         {swings.map((s) => (
           <g key={s.key} tabIndex={0} role="button" aria-label={label(s)} aria-pressed={s.key === sel} style={{ cursor: "pointer", outline: "none" }}
-            onMouseEnter={() => onSel(s.key)} onFocus={() => onSel(s.key)} onClick={() => { onSel(s.key); onPick(s.key); }}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSel(s.key); onPick(s.key); } }}>
+            onMouseEnter={() => onHover(s.key)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(s.key)} onBlur={() => onHover(null)} onClick={() => onSel(s.key)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSel(s.key); } }}>
             <Mark mode={s.mode} x={sx(s.x)} y={sy(s.z)} r={r} fill={s.rough ? SCENE_BG : color(s)} stroke={s.rough ? color(s) : SCENE_BG} strokeWidth={full ? 1.5 : 2} />
             <circle cx={sx(s.x)} cy={sy(s.z)} r={full ? 8 : 13} fill="transparent" />
           </g>
         ))}
+        {hovered && <g pointerEvents="none"><Mark mode={hovered.mode} x={sx(hovered.x)} y={sy(hovered.z)} r={r + 1.5} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="1.5" /></g>}
         {picked && (
           <g pointerEvents="none">
-            {!full && <line {...tilt(picked, 3.4)} stroke={T.white} strokeWidth="2.5" strokeLinecap="round" />}
+            {!atContact && <line {...tilt(picked, full ? 2.6 : 3.4)} stroke={T.white} strokeWidth={full ? 2 : 2.5} strokeLinecap="round" />}
             <Mark mode={picked.mode} x={sx(picked.x)} y={sy(picked.z)} r={full ? 5 : 7} fill={picked.rough ? SCENE_BG : color(picked)} stroke={T.white} strokeWidth="2" />
           </g>
         )}
@@ -161,6 +183,7 @@ function AttackGlyph({ aa }) {
 
 function Detail({ s, bats }) {
   if (!s) return <div style={{ fontSize: 12, color: T.dim, lineHeight: 1.5, padding: "14px 0 2px" }}>Tap a swing to see its Blast numbers.</div>;
+  const located = s.x != null;
   const cell = (l, v, unit) => (
     <div key={l}>
       <div style={{ ...eyebrow, fontSize: 9 }}>{l}</div>
@@ -175,8 +198,8 @@ function Detail({ s, bats }) {
       </div>
       <div style={{ fontSize: 11, color: T.muted, marginTop: 3 }}>{shortDate(s.date)} {"·"} {clock(s.t)}{s.settle ? " · first swing, not counted" : ""}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px 14px", marginTop: 14 }}>
-        {cell("Height", s.z.toFixed(1), " in")}
-        {cell("Side", sideText(s.x, bats), "")}
+        {located && cell("Height", s.z.toFixed(1), " in")}
+        {located && cell("Side", sideText(s.x, bats), "")}
         {cell("Bat speed", fmt(s.bs, 1), " mph")}
         {cell("Vertical bat angle", fmt(s.vba, 0), "°")}
       </div>
@@ -184,6 +207,7 @@ function Detail({ s, bats }) {
         {cell("Attack angle", signed(s.aa), "°")}
         <AttackGlyph aa={s.aa} />
       </div>
+      {!located && <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.45, marginTop: 10 }}>No contact location was read for this swing, so it has no mark on the plot.</div>}
       {s.rough && <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.45, marginTop: 10 }}>Rough read: the ball was last seen a few frames before contact, so the height can sit 2 to 4 inches high.</div>}
     </div>
   );
@@ -246,7 +270,7 @@ function ModeChip({ mode, on, count, onClick }) {
   );
 }
 
-// ─── Body movement: skeleton replay ──────────────────────────────────────────
+// ─── Body movement: the tracked skeleton and its replay controls ─────────────
 // Joint order in swing_pose.json: head, neck, pelvis, then shoulders, elbows, wrists, hips, knees, ankles (left then right).
 // The tracker swaps left and right now and then from this camera, so the drawing does not color one side.
 const TRUNK = [[3, 4], [9, 10], [3, 9], [4, 10]];
@@ -280,128 +304,79 @@ function Skeleton({ pts, vis, sx, sy, ghost, lost }) {
   );
 }
 
-function Stage({ swing, frame, box }) {
-  const [ref, size] = useMeasure();
-  const W = Math.min(size.w || 320, 600), pad = 10;
-  const u = Math.min((W - 2 * pad) / (box.x1 - box.x0), 500 / (box.z1 - box.z0)), H = (box.z1 - box.z0) * u + 2 * pad + 18;
-  const left = (W - (box.x1 - box.x0) * u) / 2;
-  const sx = (v) => left + (v - box.x0) * u, sy = (v) => pad + (box.z1 - v) * u;
-  const at = (f) => swing.p.slice(f * STRIDE, f * STRIDE + STRIDE);
-  const near = Math.abs(frame - swing.c) <= 1;
-  // Floor line: under the feet where the replay starts (the plate's front edge is farther from the camera, so it sits higher in the picture).
-  const floor = useMemo(() => {
-    let lo = null;
-    for (let k = 0; k < swing.frames && (k < 15 || lo == null); k++) { if (swing.lost[k] === "1") continue; for (const j of [13, 14]) { const z = swing.p[k * STRIDE + 2 * j + 1] / 10; if (lo == null || z < lo) lo = z; } }
-    return lo == null ? 0 : lo - 3; // ankles sit about 3 in off the floor
-  }, [swing]);
+// Replay clock for one tracked swing: starts parked on contact.
+function useReplay(swing) {
+  const [frame, setFrame] = useState(swing ? swing.c : 0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(0.25);
+  const acc = useRef(0);
+  const last = swing ? swing.frames - 1 : 0;
+  useEffect(() => { setFrame(swing ? swing.c : 0); setPlaying(false); }, [swing]);
+  useEffect(() => {
+    if (!playing || !swing) return undefined;
+    let id, prev = null;
+    const tick = (now) => {
+      if (prev != null) {
+        acc.current += ((now - prev) / 1000) * RATE * speed;
+        const step = Math.floor(acc.current);
+        if (step) { acc.current -= step; setFrame((f) => { const n = f + step; if (n >= last) { setPlaying(false); return last; } return n; }); }
+      }
+      prev = now; id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [playing, speed, swing, last]);
+  const go = (f) => { setPlaying(false); setFrame((cur) => Math.max(0, Math.min(last, typeof f === "function" ? f(cur) : f))); };
+  const toggle = () => { if (!playing && frame >= last) setFrame(0); acc.current = 0; setPlaying(!playing); };
+  return { frame: Math.min(frame, last), last, playing, speed, setSpeed, go, toggle };
+}
+
+function Transport({ swing, rp }) {
+  const dt = (rp.frame - swing.c) / RATE;
+  const when = Math.abs(dt) < 0.004 ? "Contact" : `${Math.abs(dt).toFixed(2)} s ${dt < 0 ? "before" : "after"} contact`;
+  const btn = { ...pillStyle(false), border: "1px solid rgba(255,255,255,0.1)", borderRadius: 9, color: T.text, minWidth: 40 };
   return (
-    <div ref={ref} style={{ background: SCENE_BG, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center" }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Skeleton of ${MODE_NAME[swing.mode].toLowerCase()} swing ${swing.n}, seen from behind the plate`} style={{ display: "block", fontFamily: FONT }}>
-        <line x1={0} x2={W} y1={sy(floor)} y2={sy(floor)} stroke="rgba(255,255,255,0.1)" />
-        <line x1={sx(-8.5)} x2={sx(8.5)} y1={sy(0)} y2={sy(0)} stroke="rgba(255,255,255,0.5)" strokeWidth="4" strokeLinecap="round" />
-        <text x={sx(0)} y={sy(0) - 9} textAnchor="middle" fontSize="10" fill={T.dim}>front of plate</text>
-        <Skeleton pts={at(0)} vis={0} sx={sx} sy={sy} ghost lost={swing.lost[0] === "1"} />
-        {swing.x != null && (
-          <circle cx={sx(swing.x)} cy={sy(swing.z)} r={Math.max(3, 1.45 * u)} fill={near ? T.white : "none"} stroke={near ? T.white : "rgba(255,255,255,0.4)"} strokeWidth="1.5" strokeDasharray={near ? undefined : "2 3"} />
-        )}
-        <Skeleton pts={at(frame)} vis={swing.v[frame] || 0} sx={sx} sy={sy} lost={swing.lost[frame] === "1"} />
-      </svg>
+    <div role="group" aria-label="Body replay">
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
+        <button type="button" onClick={rp.toggle} style={{ ...btn, minWidth: 64, background: "rgba(79,255,176,0.12)", color: T.green, borderColor: "rgba(79,255,176,0.3)" }}>{rp.playing ? "Pause" : "Play"}</button>
+        <input type="range" min={0} max={rp.last} value={rp.frame} aria-label="Position in the swing" aria-valuetext={when}
+          onChange={(e) => rp.go(+e.target.value)} style={{ flex: 1, minWidth: 0, accentColor: T.green, height: 30 }} />
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 }}>
+        <button type="button" aria-label="Back one frame" onClick={() => rp.go((f) => f - 1)} style={btn}>{"‹"}</button>
+        <button type="button" onClick={() => rp.go(swing.c)} style={btn}>Contact</button>
+        <button type="button" aria-label="Forward one frame" onClick={() => rp.go((f) => f + 1)} style={btn}>{"›"}</button>
+        <Segmented label="Replay speed" options={SPEEDS} value={rp.speed} onChange={rp.setSpeed} />
+        <span style={{ fontSize: 12, color: T.text, fontVariantNumeric: "tabular-nums", marginLeft: "auto" }}>{when}</span>
+      </div>
     </div>
   );
 }
 
-function Replay({ swings, bats, pick, onPick }) {
-  const swing = swings.find((s) => s.key === pick) || swings[0];
-  const [frame, setFrame] = useState(swing.c);
-  const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(0.25);
-  const acc = useRef(0);
-  useEffect(() => { setFrame(swing.c); setPlaying(false); }, [swing]);
-  useEffect(() => {
-    if (!playing) return undefined;
-    let id, last = null;
-    const tick = (now) => {
-      if (last != null) {
-        acc.current += ((now - last) / 1000) * RATE * speed;
-        const step = Math.floor(acc.current);
-        if (step) { acc.current -= step; setFrame((f) => { const n = f + step; if (n >= swing.frames - 1) { setPlaying(false); return swing.frames - 1; } return n; }); }
-      }
-      last = now; id = requestAnimationFrame(tick);
-    };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
-  }, [playing, speed, swing]);
-  const box = useMemo(() => {
-    let x0 = -12, x1 = 12, z0 = 0, z1 = 60;
-    for (const s of swings) for (let i = 0; i < s.p.length; i += 2) { const x = s.p[i]; x0 = Math.min(x0, x / 10); x1 = Math.max(x1, x / 10); z0 = Math.min(z0, s.p[i + 1] / 10); z1 = Math.max(z1, s.p[i + 1] / 10); }
-    return { x0: x0 - 5, x1: x1 + 5, z0: z0 - 7, z1: z1 + 8 };
-  }, [swings]);
-  const play = () => { if (!playing && frame >= swing.frames - 1) setFrame(0); acc.current = 0; setPlaying(!playing); };
-  const dt = (frame - swing.c) / RATE;
-  const when = Math.abs(dt) < 0.004 ? "Contact" : `${Math.abs(dt).toFixed(2)} s ${dt < 0 ? "before" : "after"} contact`;
-  const btn = { ...pillStyle(false), border: "1px solid rgba(255,255,255,0.1)", borderRadius: 9, color: T.text, minWidth: 40 };
-  const stat = (l, v) => <div key={l}><div style={{ ...eyebrow, fontSize: 9 }}>{l}</div><div style={{ fontSize: 15, fontWeight: 700, color: T.white, fontVariantNumeric: "tabular-nums", lineHeight: 1.3 }}>{v}</div></div>;
+// One row of numbered buttons per mode: the way to pick a swing without hunting for its mark.
+function SwingPicker({ items, sel, onSel }) {
   return (
-    <AnalysisCard
-      title="Body movement"
-      subtitle={`${MODE_NAME[swing.mode]}, swing ${swing.n}. The body's joints tracked from the same video, seen from behind the plate.`}
-      lead={() => (
-        <div>
-          <div style={{ ...eyebrow, marginBottom: 8 }}>Swing</div>
-          {MODES.map(([m, text]) => {
-            const list = swings.filter((s) => s.mode === m);
-            return list.length ? (
-              <div key={m} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, color: T.muted, width: 84, flexShrink: 0, minHeight: 30 }}>
-                  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><Mark mode={m} x={5} y={5} r={3.4} fill={MODE_COLOR[m]} /></svg>{text}
-                </span>
-                <div role="group" aria-label={`${text} swings`} style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                  {list.map((s) => {
-                    const on = s.key === swing.key;
-                    return <button key={s.key} type="button" aria-pressed={on} aria-label={`${text} swing ${s.n}`} onClick={() => onPick(s.key)}
-                      style={{ width: 32, height: 30, borderRadius: 8, cursor: "pointer", fontFamily: FONT, fontSize: 12, fontWeight: 600, fontVariantNumeric: "tabular-nums",
-                        border: "1px solid " + (on ? MODE_COLOR[m] : "rgba(255,255,255,0.1)"), background: on ? MODE_COLOR[m] + "2e" : "transparent", color: on ? T.white : T.muted }}>{s.n}</button>;
-                  })}
-                </div>
-              </div>
-            ) : null;
-          })}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, borderTop: "1px solid rgba(255,255,255,0.06)", marginTop: 12, paddingTop: 12 }}>
-            {stat("Bat speed", fmt(swing.bs, 1))}
-            {stat("Bat angle", fmt(swing.vba, 0) + "°")}
-            {stat("Attack", signed(swing.aa) + "°")}
+    <div style={{ marginTop: 14 }}>
+      <div style={{ ...eyebrow, marginBottom: 8 }}>Swing</div>
+      {MODES.map(([m, text]) => {
+        const list = items.filter((s) => s.mode === m);
+        return list.length ? (
+          <div key={m} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 6 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, color: T.muted, width: 78, flexShrink: 0, minHeight: 30 }}>
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><Mark mode={m} x={5} y={5} r={3.4} fill={MODE_COLOR[m]} /></svg>{MODE_SHORT[m]}
+            </span>
+            <div role="group" aria-label={`${text} swings`} style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+              {list.map((s) => {
+                const on = s.key === sel;
+                return <button key={s.key} type="button" aria-pressed={on} aria-label={`${text} swing ${s.n}`} onClick={() => onSel(s.key)}
+                  style={{ width: 32, height: 30, borderRadius: 8, cursor: "pointer", fontFamily: FONT, fontSize: 12, fontWeight: 600, fontVariantNumeric: "tabular-nums",
+                    border: "1px solid " + (on ? MODE_COLOR[m] : "rgba(255,255,255,0.1)"), background: on ? MODE_COLOR[m] + "2e" : "transparent", color: on ? T.white : T.muted }}>{s.n}</button>;
+              })}
+            </div>
           </div>
-          <div style={{ fontSize: 11.5, color: T.muted, marginTop: 8, lineHeight: 1.45 }}>
-            {swing.x != null ? `Contact ${swing.z.toFixed(1)} in high, ${sideText(swing.x, bats)}.` : "No contact location was read for this swing."}{swing.settle ? " First swing, not counted." : ""}
-          </div>
-        </div>
-      )}
-      diagram={() => (
-        <div>
-          <Stage swing={swing} frame={frame} box={box} />
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
-            <button type="button" onClick={play} style={{ ...btn, minWidth: 64, background: "rgba(79,255,176,0.12)", color: T.green, borderColor: "rgba(79,255,176,0.3)" }}>{playing ? "Pause" : "Play"}</button>
-            <input type="range" min={0} max={swing.frames - 1} value={frame} aria-label="Position in the swing" aria-valuetext={when}
-              onChange={(e) => { setPlaying(false); setFrame(+e.target.value); }} style={{ flex: 1, minWidth: 0, accentColor: T.green, height: 30 }} />
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 }}>
-            <button type="button" aria-label="Back one frame" onClick={() => { setPlaying(false); setFrame((f) => Math.max(0, f - 1)); }} style={btn}>{"‹"}</button>
-            <button type="button" onClick={() => { setPlaying(false); setFrame(swing.c); }} style={btn}>Contact</button>
-            <button type="button" aria-label="Forward one frame" onClick={() => { setPlaying(false); setFrame((f) => Math.min(swing.frames - 1, f + 1)); }} style={btn}>{"›"}</button>
-            <Segmented label="Replay speed" options={SPEEDS} value={speed} onChange={setSpeed} />
-            <span style={{ fontSize: 12, color: T.text, fontVariantNumeric: "tabular-nums", marginLeft: "auto" }}>{when}</span>
-          </div>
-        </div>
-      )}
-      aux={() => (
-        <div style={{ fontSize: 11.5, color: T.muted, lineHeight: 1.6 }}>
-          <div>A dotted, faded limb is one the tracker could not see clearly in that frame, so its position is a guess.</div>
-          <div>From behind the plate the two legs sometimes read as one. When they do, a single dotted leg is drawn.</div>
-          <div>The faint outline is where the body was when the replay starts.</div>
-          <div>The ring is where the ball was at contact.</div>
-        </div>
-      )}
-    />
+        ) : null;
+      })}
+    </div>
   );
 }
 
@@ -410,10 +385,10 @@ export function LocationTab({ name, setName }) {
   const [dayPick, setDayPick] = useState(null);
   const [off, setOff] = useState({}); // modes switched off; the overlay of every mode a hitter has is the default view
   const [colorBy, setColorBy] = useState("mode");
-  const [view, setView] = useState("close");
-  const [sel, setSel] = useState(null);
+  const [view, setView] = useState("full");
+  const [sel, setSel] = useState(null); // the swing whose body and numbers are showing (a click or the picker)
+  const [hov, setHov] = useState(null); // the mark under the pointer: an outline only
   const [pose, setPose] = useState(null);
-  const [rep, setRep] = useState(null); // the swing in the replay
   useEffect(() => { let live = true; import("./swing_pose.json").then((m) => { if (live) setPose(m.default); }).catch(() => {}); return () => { live = false; }; }, []);
 
   const dates = useMemo(() => (hitter ? [...new Set(hitter.swings.map((s) => s.date))].sort() : []), [hitter]);
@@ -430,16 +405,33 @@ export function LocationTab({ name, setName }) {
       x: mean(v.map((s) => s.x)), z: mean(v.map((s) => s.z)), vba: mean(v.map((s) => s.vba)), aa: mean(v.map((s) => s.aa)), bs: mean(v.map((s) => s.bs)) };
   });
   const averages = rows.filter((r) => r.n >= 3 && r.mode !== "tee");
-  const replays = useMemo(() => (pose && hitter ? pose.swings.filter((s) => s.athlete === hitter.name && s.date === day).map((s) => ({ ...s, key: `${s.mode}-${s.n}` }))
-    .sort((a, b) => MODES.findIndex(([m]) => m === a.mode) - MODES.findIndex(([m]) => m === b.mode) || a.n - b.n) : []), [pose, hitter, day]);
+  // Every swing of the day that has a contact spot, a tracked body, or both. A few have a body but no spot (the ball was not tracked).
+  const items = useMemo(() => {
+    const m = new Map(all.map((s) => [s.key, s]));
+    if (pose && hitter) for (const r of pose.swings) {
+      if (r.athlete !== hitter.name || r.date !== day) continue;
+      const key = `${r.mode}-${r.n}`, cur = m.get(key);
+      m.set(key, cur ? { ...cur, body: r } : { key, mode: r.mode, n: r.n, date: r.date, t: r.t, bs: r.bs, aa: r.aa, vba: r.vba, settle: r.settle, body: r });
+    }
+    return [...m.values()].sort((a, b) => MODES.findIndex(([k]) => k === a.mode) - MODES.findIndex(([k]) => k === b.mode) || a.n - b.n);
+  }, [all, pose, hitter, day]);
+  const listed = items.filter((s) => isOn(s.mode));
+  const cur = listed.find((s) => s.key === sel) || listed.find((s) => s.x != null && s.body) || listed.find((s) => s.x != null) || listed[0] || null;
+  const body = cur && cur.body ? cur.body : null;
+  const rp = useReplay(body);
+  // Whole hitter framing: at least the default box, grown to hold every tracked body of the day so the scale holds from swing to swing.
+  const box = useMemo(() => {
+    const dir = hitter && hitter.bats === "L" ? -1 : 1, b = { ...VIEWS.full };
+    for (const it of items) { if (!it.body) continue; const P = it.body.p; for (let i = 0; i < P.length; i += 2) { const x = (dir * P[i]) / 10, z = P[i + 1] / 10; if (x - 4 < b.x0) b.x0 = x - 4; if (x + 4 > b.x1) b.x1 = x + 4; if (z - 5 < b.z0) b.z0 = z - 5; if (z + 7 > b.z1) b.z1 = z + 7; } }
+    return b;
+  }, [items, hitter]);
 
   if (!hitter) return <div style={{ fontSize: 13, color: T.muted, padding: "24px 4px" }}>No swings have a contact location yet. They appear here once a session is filmed from behind the plate and matched to Blast.</div>;
-  const pickHitter = (n) => { setName(n); setDayPick(null); setOff({}); setSel(null); setRep(null); };
-  const picked = shown.find((s) => s.key === sel);
-  // Whole hitter view: the generic figure holds the bat on the selected swing, else on the first mode's average, else on the average of what is shown.
-  const figureAt = picked || averages[0] || (shown.length ? { x: mean(shown.map((s) => s.x)), z: mean(shown.map((s) => s.z)), vba: mean(shown.map((s) => s.vba)) } : null);
-  const figureText = picked ? `${MODE_NAME[picked.mode].toLowerCase()} swing ${picked.n}` : averages[0] ? `the ${MODE_NAME[averages[0].mode].toLowerCase()} average` : "the average of the swings shown";
+  const pickHitter = (n) => { setName(n); setDayPick(null); setOff({}); setSel(null); setHov(null); };
+  // With no tracked body to draw, a generic figure holds the bat on the selected swing, else on the first mode's average.
+  const figureAt = (cur && cur.x != null ? cur : null) || averages[0] || null;
   const bats = rows.map((r) => `${MODE_NAME[r.mode].toLowerCase()} on the ${r.bat}`).join(", ");
+  const anyBody = items.some((s) => s.body);
 
   return (
     <>
@@ -449,21 +441,21 @@ export function LocationTab({ name, setName }) {
       </select>
 
       <AnalysisCard
-        title="Where the ball was at contact"
-        subtitle={`${hitter.name}, ${shortDate(day)}, seen from behind the plate. The line through each swing is the bat's tilt at contact.`}
-        lead={() => (
+        title="Contact location and body movement"
+        subtitle={`${hitter.name}, ${shortDate(day)}, seen from behind the plate. Each mark is where the ball was at contact, with the bat's tilt through it.${anyBody ? " The body is the selected swing's own, tracked from the same video." : ""}`}
+        lead={(wide) => (
           <div>
             <div style={{ ...eyebrow, marginBottom: 8 }}>Overlay</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {have.map((m) => <ModeChip key={m} mode={m} on={isOn(m)} count={all.filter((s) => s.mode === m).length} onClick={() => { setOff((o) => ({ ...o, [m]: isOn(m) })); setSel(null); }} />)}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 }}>
-              <span style={{ ...eyebrow }}>Color</span>
-              <Segmented label="Color the swings by" options={[["mode", "Mode"], ["aa", "Attack angle"]]} value={colorBy} onChange={setColorBy} />
+              <span style={{ ...eyebrow }}>View</span>
+              <Segmented label="How much of the scene to show" options={[["full", "Whole hitter"], ["close", "Close up"]]} value={view} onChange={setView} />
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 }}>
-              <span style={{ ...eyebrow }}>View</span>
-              <Segmented label="How much of the scene to show" options={[["close", "Close up"], ["full", "Whole hitter"]]} value={view} onChange={setView} />
+              <span style={{ ...eyebrow }}>Color</span>
+              <Segmented label="Color the swings by" options={[["mode", "Mode"], ["aa", "Attack angle"]]} value={colorBy} onChange={setColorBy} />
             </div>
             {dates.length > 1 && (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 }}>
@@ -471,33 +463,39 @@ export function LocationTab({ name, setName }) {
                 <Segmented label="Session day" options={dates.map((d) => [d, shortDate(d)])} value={day} onChange={(d) => { setDayPick(d); setSel(null); }} />
               </div>
             )}
-            <Detail s={picked} bats={hitter.bats} />
+            <SwingPicker items={listed} sel={cur ? cur.key : null} onSel={setSel} />
+            {wide && <Detail s={cur} bats={hitter.bats} />}
           </div>
         )}
         diagram={() => (
           <div>
-            <Plot swings={shown} averages={averages} colorBy={colorBy} bats={hitter.bats} sel={sel} onSel={setSel} view={view} figureAt={figureAt} onPick={(k) => { if (replays.some((s) => s.key === k)) setRep(k); }} />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", fontSize: 10.5, color: T.muted, marginTop: 9, lineHeight: 1.4 }}>
+            <Plot swings={shown} averages={averages} colorBy={colorBy} bats={hitter.bats} sel={cur ? cur.key : null} hov={hov} onSel={setSel} onHover={setHov}
+              view={view} box={box} body={body} frame={rp.frame} figureAt={figureAt} />
+            {view === "full" && body && <Transport swing={body} rp={rp} />}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", fontSize: 10.5, color: T.muted, marginTop: 10, lineHeight: 1.4 }}>
               {colorBy === "aa" && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>Attack angle {AA_RAMP.map((c, i) => <span key={c} title={AA_STEPS[i]} style={{ width: 12, height: 8, borderRadius: 2, background: c }} />)} under 5° to 20° and up</span>}
-              {view === "full" && figureAt && <span>Generic 6 ft hitter and 33 in bat, for scale, set on {figureText}</span>}
+              {view === "full" && body && <span>Dotted limb = the tracker's guess</span>}
+              {view === "full" && body && <span>Faint outline = where the body started</span>}
+              {view === "full" && body && cur.x != null && <span>Bat drawn at contact, 33 in at Blast's tilt</span>}
+              {view === "full" && !body && figureAt && <span>No tracked body for this swing: a generic 6 ft hitter and 33 in bat stand in, for scale</span>}
+              {view === "close" && anyBody && <span>Whole hitter shows the body for the selected swing</span>}
               {averages.length > 0 && <span>Ring = the mode's average spot and tilt</span>}
               {shown.some((s) => s.rough) && <span>Hollow mark = rough read</span>}
               <span>{shown.length} swings shown</span>
             </div>
           </div>
         )}
-        aux={() => <Compare rows={rows} bats={hitter.bats} />}
+        // On a narrow screen the swing's numbers go under the plot, so the plot is not pushed down the page.
+        aux={(wide) => <div>{!wide && <div style={{ marginBottom: 18 }}><Detail s={cur} bats={hitter.bats} /></div>}<Compare rows={rows} bats={hitter.bats} /></div>}
       />
 
-      {replays.length > 0 && <Replay swings={replays} bats={hitter.bats} pick={rep} onPick={(k) => { setRep(k); setSel(k); }} />}
-
       <div style={{ fontSize: 10, color: T.faint, lineHeight: 1.6, marginTop: 8 }}>
-        The dashed strike zone is a stand-in for scale (the plate's 17 inches wide, 18 to 42 inches high, about right for a 6 foot hitter), not a zone fitted to this hitter. The hitter in the whole hitter view is generic too: only the bat's tilt and where it meets the ball come from the swing.
+        The dashed strike zone is a stand-in for scale (the plate's 17 inches wide, 18 to 42 inches high, about right for a 6 foot hitter), not a zone fitted to this hitter.
         Contact location comes from video shot behind the plate: the ball's last tracked spot before contact, scaled off the 17 inch plate. Height is good to about 1 to 2 inches.
         A hollow mark was read a few frames early and can sit 2 to 4 inches high. The first and last swing of most clips are missing because the phone's slow motion export plays those seconds at normal speed.
         Swings and misses are not shown: Blast did not log them. Bat tilt, attack angle and bat speed are Blast's numbers for the same swing, matched to the video by order.
         {bats ? ` This day: ${bats}.` : ""} Front toss and machine swings are a comparison only and are not part of the bat speed model.
-        {replays.length > 0 ? " Body movement is tracked from one camera, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
+        {anyBody ? " The body is tracked from the same one camera and drawn in the same inches as the marks, so it is a flat picture: read it for the shape and order of the movement, not for exact angles. The hitter stands nearer the camera than the front of the plate, which is why the feet sit below the plate line. From behind the plate the two legs often read as one near contact; when they do, a single dotted leg is drawn. The bat is not tracked: it appears only at contact, drawn from Blast's tilt. Replay timing is approximate, about 120 video frames for each second of the swing. Only joint positions are stored here, never the video." : ""}
       </div>
     </>
   );
